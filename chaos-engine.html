@@ -77,7 +77,7 @@
   </details>
   <details class="card">
     <summary>What exactly does it change?</summary>
-    <p>Only <code>Disk.1</code> differs from your original (the packed game program inside it is unpacked, extended and packed again). The slave, <code>Disk.2</code> and all other files are copied unchanged. The patch renders one extra frame between two game steps and moves the camera, sprites and objects to in-between positions. It needs at least <b>2&nbsp;MB chip RAM</b> (a stock A1200 is fine): a small helper is copied into high chip RAM at start. Press <kbd>F9</kbd> to turn the effect off any time.</p>
+    <p>Only <code>Disk.1</code> differs from your original (the packed game program inside it is unpacked, extended and packed again). The slave, <code>Disk.2</code> and all other files are copied unchanged. The patch renders one extra frame between two game steps and moves the camera, sprites and objects to in-between positions. It needs <b>2&nbsp;MB chip RAM and a 68020 or faster CPU</b> (a stock A1200 is fine; an expanded A500+/A600 with 2&nbsp;MB chip and an accelerator should work too, but has not been tested on real hardware yet &mdash; reports welcome): a small helper is copied into high chip RAM at start, and the extra frame needs the extra CPU speed. On a plain 68000 the game may slow down. Press <kbd>F9</kbd> to turn the effect off any time.</p>
     <p>This is experimental. It was tested in an emulator (A1200, 4&nbsp;MB fast) through the first levels; other levels and real hardware are still to be tested.</p>
   </details>
 
