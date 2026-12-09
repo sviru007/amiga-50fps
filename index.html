@@ -70,9 +70,9 @@
 
   <div class="card game">
     <div>
-      <h3>The Chaos Engine</h3>
+      <h3>The Chaos Engine (ECS + AGA)</h3>
       <p>Logic runs at 25 steps a second. The patch renders one extra frame between two steps with the camera, enemies, players and bullets halfway to their previous position (explosion and effect lifetimes are preserved), giving a steady 50&nbsp;fps and visibly smoother scrolling.</p>
-      <div class="meta"><span class="tag ok">tested on real A1200</span> ECS game, WHDLoad slave 2.1 (16.04.2020) &middot; needs 2&nbsp;MB chip RAM (stock A1200) &middot; not every level has been played through yet &middot; <a href="https://www.whdload.de/games/ChaosEngine.html" target="_blank" rel="noopener">WHDLoad page</a></div>
+      <div class="meta"><span class="tag ok">ECS: tested on real A1200</span> <span class="tag">AGA: emulator-tested</span> ECS game with WHDLoad slave 2.1 (16.04.2020); AGA game with its RawDIC disk images (slave 2.1 or 1.2) &middot; needs 2&nbsp;MB chip RAM (stock A1200) &middot; not every level has been played through yet &middot; <a href="https://www.whdload.de/games/ChaosEngine.html" target="_blank" rel="noopener">WHDLoad page</a></div>
     </div>
     <a class="btn" href="chaos-engine.html">Patch page</a>
   </div>
@@ -93,7 +93,8 @@
       <tr><th>Game</th><th>Platform tested</th><th>Notes</th></tr>
       <tr><td>Cannon Fodder</td><td>Copperline emulator, real A1200 (68060)</td><td>Mostly early missions</td></tr>
       <tr><td>Cannon Fodder 2</td><td>Copperline emulator, real A1200 (68060)</td><td>Mostly early missions</td></tr>
-      <tr><td>The Chaos Engine</td><td>Real A1200, Copperline emulator (A1200, 4&nbsp;MB fast)</td><td>Works on real hardware; emulator cold start through intro, menus, levels 1 and 2. Not every level has been played through yet</td></tr>
+      <tr><td>The Chaos Engine (ECS)</td><td>Real A1200, Copperline emulator (A1200, 4&nbsp;MB fast)</td><td>Works on real hardware; emulator cold start through intro, menus, levels 1 and 2. Not every level has been played through yet</td></tr>
+      <tr><td>The Chaos Engine (AGA)</td><td>Copperline emulator (A1200, 2&nbsp;MB chip, 4&nbsp;MB fast)</td><td>Cold start through intro and menus into level 1, several minutes of play, stable. Not yet tested on real hardware or in later levels</td></tr>
     </table>
     <p style="color:var(--mute);font-size:.9rem;margin:10px 0 0">Reports from real hardware are very welcome (please open an issue and include the game, slave version and machine).</p>
   </div>

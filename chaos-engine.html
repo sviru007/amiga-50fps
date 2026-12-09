@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Chaos Engine 50 fps patcher</title>
+<title>The Chaos Engine 50 fps patcher (ECS + AGA)</title>
 <style>
   :root { --bg:#f6f4ef; --card:#ffffff; --ink:#1d1b16; --mute:#6b665b; --line:#dcd7ca; --accent:#c4501b; --accent2:#9a3c12; --ok:#1f7a3d; --warn:#a15c00; --bad:#b3261e; --okbg:#e6f4ea; --warnbg:#fff4e0; --badbg:#fdecea; }
   @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --card:#211e17; --ink:#efeadc; --mute:#a39d8d; --line:#3a3528; --accent:#e8743b; --accent2:#ff9a66; --ok:#6fcf8c; --warn:#f0b35a; --bad:#ff8a80; --okbg:#173222; --warnbg:#38290f; --badbg:#3a1a17; } }
@@ -35,14 +35,13 @@
 </head>
 <body>
 <main>
-  <p class="all-games" style="margin:0 0 10px"><a href="./">&larr; All 50&nbsp;fps patches</a></p>
   <h1>The Chaos Engine 50&nbsp;fps patcher</h1>
-  <p class="sub">Smooth, interpolated 50&nbsp;fps motion for the Amiga version of The Chaos Engine (WHDLoad, ECS). Game speed and logic stay the same. In game, press <kbd>F9</kbd> to switch the effect on and off (on by default).</p>
+  <p class="sub">Smooth, interpolated 50&nbsp;fps motion for the Amiga version of The Chaos Engine (WHDLoad, <b>ECS and AGA</b>). Game speed and logic stay the same. In game, press <kbd>F9</kbd> to switch the effect on and off (on by default).</p>
 
   <div class="card">
     <b>How it works</b>
     <ol class="steps">
-      <li>Drag your WHDLoad game folder (the one called <code>ChaosEngine</code>, with <code>ChaosEngine.slave</code>, <code>Disk.1</code> and <code>Disk.2</code> in it) onto the box below.</li>
+      <li>Drag your WHDLoad game folder (<code>ChaosEngine</code> for ECS or <code>ChaosEngineAGA</code> for AGA, with the <code>.slave</code>, <code>Disk.1</code> and <code>Disk.2</code> in it) onto the box below.</li>
       <li>Click <b>Make 50&nbsp;fps version</b>. It takes about half a minute.</li>
       <li>Download the ZIP. It contains your <b>complete game folder</b> with the patch already in place. Unpack it and copy the folder to your Amiga (replace the old one; keep a backup first).</li>
     </ol>
@@ -67,7 +66,8 @@
     <summary>Which version is supported?</summary>
     <ul>
       <li><b>The Chaos Engine</b> WHDLoad install by MiCK/Wepl/JOTD/Harry, slave <b>2.1 (16.04.2020)</b>, the ECS game (<code>Disk.1</code> / <code>Disk.2</code>).</li>
-      <li>The AGA and CD&sup3;&sup2; versions in the same install are not supported yet.</li>
+      <li><b>The Chaos Engine AGA</b> WHDLoad install (<code>ChaosEngineAGA.slave</code>, slave 2.1 or the older 1.2) with the RawDIC <code>Disk.1</code> (913&nbsp;920 bytes) / <code>Disk.2</code> images.</li>
+      <li>The CD&sup3;&sup2; version is not supported.</li>
     </ul>
     <p>The page recognises your <code>Disk.1</code> by its contents and tells you if it is not the expected one.</p>
   </details>
@@ -78,7 +78,7 @@
   <details class="card">
     <summary>What exactly does it change?</summary>
     <p>Only <code>Disk.1</code> differs from your original (the packed game program inside it is unpacked, extended and packed again). The slave, <code>Disk.2</code> and all other files are copied unchanged. The patch renders one extra frame between two game steps and moves the camera, sprites and objects to in-between positions. It needs at least <b>2&nbsp;MB chip RAM</b> (a stock A1200 is fine): a small helper is copied into high chip RAM at start. Press <kbd>F9</kbd> to turn the effect off any time.</p>
-    <p>Tested on a <b>real A1200</b> (works) and in an emulator (A1200, 4&nbsp;MB fast: cold start, intro, menus, levels 1 and 2). Not every level has been played through yet, so please report anything odd.</p>
+    <p>This is experimental. It was tested in an emulator (A1200, 4&nbsp;MB fast) through the first levels; other levels and real hardware are still to be tested.</p>
   </details>
 
   <footer>Developed with AI assistance (Claude). The page contains only the patch &mdash; no game data.</footer>
@@ -242,6 +242,160 @@ const CE50 = (() => {
     return { blob, leeway };
   }
 
+
+  // ---------- RNC method 1 (used by the AGA game) ----------
+  function rnc1Unpack(data, off) {
+    if (data[off] !== 0x52 || data[off + 1] !== 0x4E || data[off + 2] !== 0x43 || data[off + 3] !== 1) throw new Error('no RNC1 block');
+    const dv = new DataView(data.buffer, data.byteOffset + off);
+    const ulen = dv.getUint32(4), plen = dv.getUint32(8);
+    const src = new Uint8Array(plen + 16); src.set(data.subarray(off + 18, off + 18 + plen));
+    const out = new Uint8Array(ulen + 4096); let o = 0, p = 0, buf = 0, cnt = 0;
+    const lword = q => src[q] | (src[q + 1] << 8);
+    const advance = n => { buf >>>= n; cnt -= n; if (cnt < 16) { p += 2; buf |= lword(p) << cnt; cnt += 16; } };
+    const read = (mask, n) => { const v = buf & mask; advance(n); return v; };
+    const fix = () => { cnt -= 16; buf &= (1 << cnt) - 1; buf |= lword(p) << cnt; cnt += 16; };
+    const mirror = (x, n) => { let top = 1 << (n - 1), bottom = 1; while (top > bottom) { const mask = top | bottom, m = x & mask; if (m !== 0 && m !== mask) x ^= mask; top >>= 1; bottom <<= 1; } return x; };
+    const readTable = () => {
+      const num = read(0x1F, 5); if (!num) return [];
+      const lens = []; for (let i = 0; i < num; i++) lens.push(read(0x0F, 4));
+      const t = []; let codeb = 0;
+      for (let k = 1; k <= 16; k++) { for (let i = 0; i < num; i++) if (lens[i] === k) { t.push([mirror(codeb, k), k, i]); codeb++; } codeb <<= 1; }
+      return t;
+    };
+    const huf = t => {
+      for (const [code, cl, value] of t) if ((buf & ((1 << cl) - 1)) === code) {
+        advance(cl);
+        if (value >= 2) { const v = 1 << (value - 1); return v | read(v - 1, value - 1); }
+        return value;
+      }
+      throw new Error('RNC1 huffman error');
+    };
+    buf = lword(0); cnt = 16; advance(2);
+    while (o < ulen) {
+      const raw = readTable(), dist = readTable(), ln = readTable();
+      let chc = read(0xFFFF, 16);
+      for (;;) {
+        const length = huf(raw);
+        if (length) { for (let i = 0; i < length; i++) out[o++] = src[p + i]; p += length; fix(); }
+        if (--chc <= 0) break;
+        const posn = huf(dist) + 1, l2 = huf(ln) + 2;
+        for (let i = 0; i < l2; i++) { out[o] = out[o - posn]; o++; }
+      }
+    }
+    if (o !== ulen) throw new Error('RNC1 length mismatch');
+    return out.subarray(0, ulen);
+  }
+
+  // RNC1 packer: lazy-matching LZ parse (hash chains) + canonical Huffman tables. Distances limited to 32766 (WHDLoad's decruncher requires it).
+  async function rnc1Parse(u0, progress) {
+    const n = u0.length, u = new Uint8Array(n + 8); u.set(u0);
+    const cap = 128, MAXD = 32766, MAXL = 4096;
+    const head = new Int32Array(1 << 24).fill(-1), prev = new Int32Array(n).fill(-1);
+    for (let i = 0; i < n; i++) if (i + 2 < n) { const k = (u[i] << 16) | (u[i + 1] << 8) | u[i + 2]; prev[i] = head[k]; head[k] = i; }
+    let bl = 0, bd = 0;
+    const find = pos => {
+      bl = 0; bd = 0;
+      if (pos + 3 > n) return;
+      let j = prev[pos], c = 0, lim = n - pos; if (lim > MAXL) lim = MAXL;
+      while (j >= 0 && c < cap) {
+        const d = pos - j; if (d > MAXD) break;
+        if (u[j + bl] === u[pos + bl] || bl === 0) {
+          let m = 0; while (m < lim && u[j + m] === u[pos + m]) m++;
+          if (m > bl || (m === bl && d < bd)) { bl = m; bd = d; }
+        }
+        j = prev[j]; c++;
+      }
+    };
+    const toks = []; let i = 0, tick = 0;
+    while (i < n) {
+      find(i);
+      if (bl >= 3) {
+        const l1 = bl, d1 = bd; find(i + 1); const l2 = bl, d2 = bd;
+        let gain = false;
+        if (l2 > l1 + 1) gain = true; else if (l2 === l1 + 1 && d2 < d1 && d1 > 255) gain = true;
+        if (gain) { i++; continue; }
+        toks.push(i, l1, d1); i += l1;
+      } else i++;
+      if (progress && ((++tick) & 0x3ff) === 0) { progress(i / n); await new Promise(r => setTimeout(r, 0)); }
+    }
+    return toks;
+  }
+  const symOf = v => v < 2 ? v : 32 - Math.clz32(v);
+  function huffLengths(freq, maxlen = 15) {
+    const syms = []; freq.forEach((f, s) => { if (f > 0) syms.push(s); });
+    const res = new Array(freq.length).fill(0);
+    if (!syms.length) return res;
+    if (syms.length === 1) { res[syms[0]] = 1; return res; }
+    let f = freq.slice();
+    for (;;) {
+      let h = syms.map((s, i) => [f[s], i, [s]]); const depth = {}; syms.forEach(s => depth[s] = 0); let cnt = h.length;
+      while (h.length > 1) {
+        h.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const a = h.shift(), b = h.shift();
+        for (const s of a[2].concat(b[2])) depth[s]++;
+        h.push([a[0] + b[0], cnt++, a[2].concat(b[2])]);
+      }
+      if (Math.max(...syms.map(s => depth[s])) <= maxlen) { syms.forEach(s => res[s] = depth[s]); return res; }
+      f = f.map(x => x ? Math.max(1, x >> 1) : 0);
+    }
+  }
+  function canon(lens) {
+    const code = {}; let val = 0;
+    for (let L = 1; L <= 16; L++) { lens.forEach((l, s) => { if (l === L) { code[s] = [val, L]; val++; } }); val <<= 1; }
+    return code;
+  }
+  async function rnc1Pack(u, progress) {
+    const n = u.length, toks = await rnc1Parse(u, progress);
+    const subs = []; let pos = 0;
+    for (let k = 0; k < toks.length; k += 3) { const p = toks[k]; subs.push([pos, p - pos, toks[k + 1], toks[k + 2]]); pos = p + toks[k + 1]; }
+    subs.push([pos, n - pos, 0, 0]);
+    const MAXSUB = 60000, chunks = []; for (let i = 0; i < subs.length; i += MAXSUB) chunks.push(subs.slice(i, i + MAXSUB));
+    const out = []; let wi = -1, cnt = 0;
+    const bit = v => { if (wi < 0 || cnt === 16) { wi = out.length; out.push(0, 0); cnt = 0; } if (v) out[wi + (cnt >> 3)] |= 1 << (cnt & 7); cnt++; };
+    const bits = (v, k) => { for (let i = 0; i < k; i++) bit((v >> i) & 1); };
+    const putVal = (code, v) => { const s = symOf(v), [c, L] = code[s]; for (let i = L - 1; i >= 0; i--) bit((c >> i) & 1); if (s >= 2) bits(v - (1 << (s - 1)), s - 1); };
+    const putTable = lens => { let k = lens.length; while (k && lens[k - 1] === 0) k--; bits(k, 5); for (let i = 0; i < k; i++) bits(lens[i], 4); };
+    bit(0); bit(0);
+    const trace = [];
+    for (const ch of chunks) {
+      const fr = new Array(40).fill(0), fd = new Array(40).fill(0), fl = new Array(40).fill(0);
+      for (const [, r, L, d] of ch) { fr[symOf(r)]++; if (L) { fd[symOf(d - 1)]++; fl[symOf(L - 2)]++; } }
+      const lr = huffLengths(fr), ld = huffLengths(fd), ll = huffLengths(fl), cr = canon(lr), cd = canon(ld), cl = canon(ll);
+      putTable(lr); putTable(ld); putTable(ll); bits(ch.length, 16);
+      for (let k = 0; k < ch.length; k++) {
+        const [p, r, L, d] = ch[k];
+        putVal(cr, r); for (let t = 0; t < r; t++) out.push(u[p + t]);
+        trace.push([p + r, out.length]);
+        if (k + 1 < ch.length) { putVal(cd, d - 1); putVal(cl, L - 2); trace.push([p + r + L, out.length]); }
+      }
+    }
+    const plen = out.length; let worst = -1e9;
+    for (const [oend, cons] of trace) worst = Math.max(worst, oend - (n - plen + cons));
+    const leeway = Math.max(worst, 0) + 16;
+    const blob = new Uint8Array(18 + plen), dv = new DataView(blob.buffer);
+    blob.set([0x52, 0x4E, 0x43, 1]); dv.setUint32(4, n); dv.setUint32(8, plen);
+    dv.setUint16(12, crc16(u)); blob.set(out, 18); dv.setUint16(14, crc16(blob.subarray(18)));
+    blob[16] = Math.min(leeway, 255); blob[17] = chunks.length;
+    return blob;
+  }
+
+  // ---------- the Chaos Engine AGA patch ----------
+  async function patchDiskAga(disk, p, progress) {
+    const boot = b64(p.boot), u = rnc1Unpack(disk, p.rncOff);
+    if (u.length !== p.baseLen) throw new Error('unexpected game file layout');
+    const dv0 = new DataView(u.buffer, u.byteOffset);
+    if (u[0] !== 0x60 || u[1] !== 0 || u[2] !== 0 || u[3] !== 0x36 || u[p.site] !== 0x4E || u[p.site + 1] !== 0xB9 || dv0.getUint32(p.site + 2) !== p.siteOrig) throw new Error('unexpected code at the patch address');
+    if (boot.length !== p.bootLen) throw new Error('bootstrap size mismatch');
+    const img = new Uint8Array(p.baseLen + boot.length); img.set(u); img.set(boot, p.baseLen);
+    const dv = new DataView(img.buffer);
+    img[0] = 0x60; img[1] = 0xFF; dv.setInt32(2, p.baseLen - 2);
+    dv.setUint32(p.site + 2, p.baseLen);
+    const blob = await rnc1Pack(img, progress);
+    if (blob.length > p.room) throw new Error('packed game file does not fit (' + blob.length + ' bytes)');
+    const d = Uint8Array.from(disk); d.set(blob, p.rncOff);
+    return d;
+  }
+
   // ---------- make CRC16 of img equal 'target' by choosing two bytes at 'off' ----------
   function forgeCrc(img, off, target) {
     img = Uint8Array.from(img); img[off] = 0; img[off + 1] = 0;
@@ -316,14 +470,14 @@ const CE50 = (() => {
   }
 
 
-  return { b64, hex, sha256, crc16, crc32, rnc2Unpack, rnc2Pack, forgeCrc, patchDisk, makeZip };
+  return { b64, hex, sha256, crc16, crc32, rnc2Unpack, rnc2Pack, forgeCrc, patchDisk, rnc1Unpack, rnc1Pack, patchDiskAga, makeZip };
 })();
 if (typeof module !== 'undefined') module.exports = CE50;
 
 </script>
 <script>
-const DATA = {"ce":{"name":"The Chaos Engine (ECS)","L":460324,"ulen":467768,"site":1470,"siteOrig":9788,"hk":503552,"newL":504036,"hunkBytes":513528,"boot":"SOeA4EH6//qR/AAHrwBD+gBERfkAHgAAMDwAYyTZUcj//EX5AB4AACAI0aoA+NGqAP7RqgEE0aoBCtGqAVRD6AXAIrwAHgAATN8HAU75AB4AAE5xSOf//kn6AXwQLQf8sCwAAmcQGUAAArA8AFhmBkZUQmwABEpUZwobfAACCatgAAEgG3wAAQmrSmwABGYKYQABGjl8AAEABDAtCfQ5QAAKNACUbAAGNgJqAkRDtnwAIG4I4kKQQjtACfQwLQn2OUAADDQAlGwACDYCagJEQ7Z8ACBuCOJCkEI7QAn2Te096EP6A3BF+gT8fmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHZRz/+2Qe0cNEP6BjYwPACLIthRyP/8TrkAACY8TrkAAaZETrkAAMXOTrkAAEI4SfoAckH6BgxD7Rw0MDwAiyLYUcj//DtsAAoJ9DtsAAwJ9k3tPehF+gRafmM8mj1aAAJN7gB2Uc//9FNtCbphCkzff/9O+QAAJjxJ+gAoOW0J9AAGOW0J9gAITe096EP6ApJ+YzLWMu4AAk3uAHZRz//0TnUAAAAAAAAAAAAAAAAAAA==","origSha":"219ff0065be8faf14e24586f63c033ba9a47571f724f884a22331f87ee2b30f4","outSha":"2803cd255d2f9ec35a267328dca017f2c14db00a5522bdf88891e2f246266fbf"}};
-const CE = DATA.ce;
+const DATA = {"ce":{"name":"The Chaos Engine (ECS)","L":460324,"ulen":467768,"site":1470,"siteOrig":9788,"hk":503552,"newL":504036,"hunkBytes":513528,"boot":"SOeA4EH6//qR/AAHrwBD+gBERfkAHgAAMDwAYyTZUcj//EX5AB4AACAI0aoA+NGqAP7RqgEE0aoBCtGqAVRD6AXAIrwAHgAATN8HAU75AB4AAE5xSOf//kn6AXwQLQf8sCwAAmcQGUAAArA8AFhmBkZUQmwABEpUZwobfAACCatgAAEgG3wAAQmrSmwABGYKYQABGjl8AAEABDAtCfQ5QAAKNACUbAAGNgJqAkRDtnwAIG4I4kKQQjtACfQwLQn2OUAADDQAlGwACDYCagJEQ7Z8ACBuCOJCkEI7QAn2Te096EP6A3BF+gT8fmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHZRz/+2Qe0cNEP6BjYwPACLIthRyP/8TrkAACY8TrkAAaZETrkAAMXOTrkAAEI4SfoAckH6BgxD7Rw0MDwAiyLYUcj//DtsAAoJ9DtsAAwJ9k3tPehF+gRafmM8mj1aAAJN7gB2Uc//9FNtCbphCkzff/9O+QAAJjxJ+gAoOW0J9AAGOW0J9gAITe096EP6ApJ+YzLWMu4AAk3uAHZRz//0TnUAAAAAAAAAAAAAAAAAAA==","origSha":"219ff0065be8faf14e24586f63c033ba9a47571f724f884a22331f87ee2b30f4","outSha":"2803cd255d2f9ec35a267328dca017f2c14db00a5522bdf88891e2f246266fbf","kind":"ecs"},"aga":{"kind":"aga","name":"The Chaos Engine (AGA)","boot":"QqdI54DgQfr/+JH8AAhvEEP6ACpF+QAeAAAwPABjJNlRyP/8Q+gFoiK8AB4AAEPoADgvSQAQTN8HAU51SOf//kn6AXwQLQgOsCwAAmcQGUAAArA8AFhmBkZUQmwABEpUZwobfAACCpVgAAEgG3wAAQqVSmwABGYKYQABGjl8AAEABDAtCt45QAAKNACUbAAGNgJqAkRDtnwAIG4I4kKQQjtACt4wLQrgOUAADDQAlGwACDYCagJEQ7Z8ACBuCOJCkEI7QArgTe0/OEP6A3BF+gT8fmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHdRz/+2Qe0dNEP6BjYwPACLIthRyP/8TrkAADr0TrkAAbYgTrkAANUCTrkAAFRkSfoAckH6BgxD7R00MDwAiyLYUcj//DtsAAoK3jtsAAwK4E3tPzhF+gRafmM8mj1aAAJN7gB3Uc//9FNtCqRhCkzff/9O+QAAOvRJ+gAoOW0K3gAGOW0K4AAITe0/OEP6ApJ+YzLWMu4AAk3uAHdRz//0TnUAAAAAAAAAAAAAAAAAAA==","rncOff":2164,"baseLen":552720,"bootLen":460,"site":1440,"siteOrig":10368,"room":84992,"origSha":"0c42ad540f7cfb6e3aa4a2b034182fd3a5987e0316ba2fa478586adfb8bca6f5","outSha":"d874b95978362145d2ebbcd03fe65d3120d4012347d22b2307af097392d3a1de"}};
+const VARIANTS = [DATA.ce, DATA.aga];
 const $ = id => document.getElementById(id);
 let entries = [], matches = [], skipped = [];
 let lastFull = null;
@@ -402,24 +556,25 @@ async function scan(list, failed) {
   entries = list; skipped = failed || []; matches = []; $('out').innerHTML = '';
   const res = $('results'); res.innerHTML = '';
   if (!list.length) { res.innerHTML = item('bad', 'Nothing to read', 'No files were received. Try dropping the folder again, or use "click to choose a folder".'); $('actions').style.display = 'none'; return; }
-  const cands = list.filter(e => lc(base(e.path)) === 'disk.1' && e.size === 901120);
+  const cands = list.filter(e => lc(base(e.path)) === 'disk.1' && (e.size === 901120 || e.size === 913920));
   for (const e of cands) {
     const bytes = await e.read();
     const sha = CE50.sha256(bytes);
     const dir = dirOf(e.path);
-    matches.push({ e, sha, dir, status: sha === CE.origSha ? 'ok' : sha === CE.outSha ? 'patched' : 'other', sl: await slaveInfo(list, dir) });
+    const v = VARIANTS.find(x => sha === x.origSha || sha === x.outSha);
+    matches.push({ e, sha, dir, v, status: !v ? 'other' : sha === v.origSha ? 'ok' : 'patched', sl: await slaveInfo(list, dir) });
   }
   render();
 }
 
 function render() {
   const res = $('results'); let html = ''; let usable = 0;
-  if (!matches.length) html = item('bad', 'Game file not found', 'I could not find <code>Disk.1</code> (an 880&nbsp;KB disk image) in what you dropped. Drop the whole WHDLoad game folder (the one that contains <code>ChaosEngine.slave</code>).');
+  if (!matches.length) html = item('bad', 'Game file not found', 'I could not find <code>Disk.1</code> (a disk image of the game) in what you dropped. Drop the whole WHDLoad game folder (the one that contains <code>ChaosEngine.slave</code>).');
   for (const m of matches) {
     const where = `<code>${m.e.path}</code>`, sl = m.sl ? `${m.sl.name}${m.sl.text ? ' (' + m.sl.text + ')' : ''}` : 'slave file not found next to it';
-    if (m.status === 'ok') { html += item('ok', CE.name + ' &mdash; ready to patch', `${where}<br>Slave: ${sl}.`); usable++; m.usable = true; }
+    if (m.status === 'ok') { html += item('ok', m.v.name + ' &mdash; ready to patch', `${where}<br>Slave: ${sl}.`); usable++; m.usable = true; }
     else if (m.status === 'patched') html += item('warn', 'Already patched', `${where}<br>This <code>Disk.1</code> already contains the 50&nbsp;fps patch. Use your original game folder.`);
-    else html += item('bad', 'Unsupported version', `${where}<br>This <code>Disk.1</code> is not the one I know (fingerprint <code>${m.sha.slice(0, 16)}</code>). Only the ECS game from the WHDLoad install with slave 2.1 is supported right now.`);
+    else html += item('bad', 'Unsupported version', `${where}<br>This <code>Disk.1</code> is not the one I know (fingerprint <code>${m.sha.slice(0, 16)}</code>). Supported: the ECS game or the AGA game (RawDIC images) from the WHDLoad install with slave 2.1.`);
   }
   if (skipped.length) html += item('warn', skipped.length + ' item' + (skipped.length > 1 ? 's' : '') + ' could not be read', 'Your browser could not read: <code>' + skipped.slice(0, 6).map(s => s.replace(/</g, '&lt;')).join('</code>, <code>') + (skipped.length > 6 ? '</code> &hellip;' : '</code>') + '. They will be missing from the complete ZIP. If any of them belongs to the game, click the box and choose the folder instead of dropping it.');
   res.innerHTML = html;
@@ -433,7 +588,7 @@ async function make() {
   out.innerHTML = item('ok', 'Patching&hellip;', '<span id="prog">Unpacking the game program&hellip;</span>');
   let patched;
   try {
-    patched = await CE50.patchDisk(await m.e.read(), CE, f => { const el = $('prog'); if (el) el.textContent = 'Packing the patched game program&hellip; '.replace('&hellip;', '...') + Math.round(f * 100) + '%'; });
+    patched = await (m.v.kind === 'aga' ? CE50.patchDiskAga : CE50.patchDisk)(await m.e.read(), m.v, f => { const el = $('prog'); if (el) el.textContent = 'Packing the patched game program&hellip; '.replace('&hellip;', '...') + Math.round(f * 100) + '%'; });
   } catch (err) { out.innerHTML = item('bad', 'Could not patch', String(err.message || err)); btn.disabled = false; return; }
   const root = dirOf(m.dir), top = root ? root.split('/').pop() : (m.dir ? m.dir.split('/').pop() : 'ChaosEngine');
   const full = []; let total = 0;
@@ -445,7 +600,7 @@ async function make() {
     full.push({ path: top + '/' + rel, data }); total += data.length;
   }
   lastFull = full;
-  const readme = new TextEncoder().encode(['The Chaos Engine 50 fps patch', '=============================', 'This ZIP contains your complete game folder with the 50 fps patch already applied (only Disk.1 changed).', 'Copy the game folder to your Amiga (replace the old one; keep a backup first).', 'Needs at least 2 MB chip RAM. In game, F9 switches the smoothing on and off (on by default).', ''].join('\r\n'));
+  const readme = new TextEncoder().encode(['The Chaos Engine 50 fps patch', '=============================', 'This ZIP contains your complete game folder with the 50 fps patch already applied (only Disk.1 changed).', 'Copy the game folder to your Amiga (replace the old one; keep a backup first).', 'Needs 2 MB chip RAM (a stock A1200 is fine). In game, F9 switches the smoothing on and off (on by default).', ''].join('\r\n'));
   const blob = CE50.makeZip([...full, { path: 'README_50fps.txt', data: readme }]);
   const u = URL.createObjectURL(blob), uD = URL.createObjectURL(new Blob([patched]));
   out.innerHTML = `<div class="item ok"><h3>Done &mdash; your complete game folder, patched</h3>
