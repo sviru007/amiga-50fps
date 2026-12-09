@@ -8,7 +8,7 @@ Smooth, interpolated **50 fps** motion for classic Amiga games running under WHD
 |---|---|---|---|
 | Cannon Fodder | [**Open patcher**](https://sviru007.github.io/amiga-50fps/cannon-fodder.html) | English, slave 2.0 and 3.x | tested on real A1200/68060 |
 | Cannon Fodder 2 | [**Open patcher**](https://sviru007.github.io/amiga-50fps/cannon-fodder.html) | English, slave 1.12 to 1.17 | tested on real A1200/68060 |
-| The Chaos Engine (ECS) | [**Open patcher**](https://sviru007.github.io/amiga-50fps/chaos-engine.html) | slave 2.1 (16.04.2020), needs 2 MB chip | experimental, emulator, first two levels |
+| The Chaos Engine (ECS) | [**Open patcher**](https://sviru007.github.io/amiga-50fps/chaos-engine.html) | slave 2.1 (16.04.2020), needs 2 MB chip | tested on real A1200 (not every level played yet) |
 
 ## Layout
 
