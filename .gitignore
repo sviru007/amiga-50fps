@@ -1,0 +1,11 @@
+# never commit game data
+*.adf
+*.ipf
+*.lha
+*.slave
+Disk.1
+Disk.2
+ChaosEngine/
+data/
+_private_tests/
+test_fixtures/

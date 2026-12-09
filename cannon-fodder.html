@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cannon Fodder 50 fps patcher</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#ffffff; --ink:#1d1b16; --mute:#6b665b; --line:#dcd7ca; --accent:#c4501b; --accent2:#9a3c12; --ok:#1f7a3d; --warn:#a15c00; --bad:#b3261e; --okbg:#e6f4ea; --warnbg:#fff4e0; --badbg:#fdecea; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --card:#211e17; --ink:#efeadc; --mute:#a39d8d; --line:#3a3528; --accent:#e8743b; --accent2:#ff9a66; --ok:#6fcf8c; --warn:#f0b35a; --bad:#ff8a80; --okbg:#173222; --warnbg:#38290f; --badbg:#3a1a17; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 16px 60px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: var(--mute); margin: 0 0 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 16px 0; }
+  ol.steps { margin: 6px 0 0; padding-left: 22px; } ol.steps li { margin: 6px 0; }
+  #drop { border: 2px dashed var(--line); border-radius: 14px; padding: 34px 16px; text-align: center; background: var(--card); transition: .15s; cursor: pointer; }
+  #drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+  #drop b { font-size: 1.1rem; } #drop small { display:block; color: var(--mute); margin-top: 6px; }
+  .btn { appearance: none; border: 0; border-radius: 10px; padding: 12px 20px; font: inherit; font-weight: 650; background: var(--accent); color: #fff; cursor: pointer; }
+  .btn:hover { background: var(--accent2); } .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 8px 14px; font-weight: 600; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top: 10px; }
+  .item { border-radius: 10px; padding: 10px 14px; margin: 8px 0; border: 1px solid var(--line); }
+  .item.ok { background: var(--okbg); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+  .item.warn { background: var(--warnbg); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+  .item.bad { background: var(--badbg); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+  .item h3 { margin: 0 0 2px; font-size: 1rem; } .item p { margin: 2px 0; color: var(--mute); font-size: .93rem; }
+  .item code, code { font: .85em ui-monospace,Consolas,monospace; background: color-mix(in srgb, var(--mute) 14%, transparent); padding: 1px 5px; border-radius: 5px; word-break: break-all; }
+  details { margin: 10px 0; } summary { cursor: pointer; font-weight: 600; } details p, details li { color: var(--mute); }
+  .hidden { display: none; } a { color: var(--accent); }
+  footer { color: var(--mute); font-size: .85rem; margin-top: 26px; }
+  kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:0 6px; font: .9em ui-monospace,Consolas,monospace; }
+</style>
+</head>
+<body>
+<main>
+  <p class="all-games" style="margin:0 0 10px"><a href="./">&larr; All 50&nbsp;fps patches</a></p>
+  <h1>Cannon Fodder 50&nbsp;fps patcher</h1>
+  <p class="sub">Smooth, interpolated 50&nbsp;fps motion for the Amiga versions of Cannon Fodder 1 and 2 (WHDLoad). Game speed and logic stay the same. In game, press <kbd>F9</kbd> to switch the effect on and off.</p>
+
+  <div class="card">
+    <b>How it works</b>
+    <ol class="steps">
+      <li>Drag your WHDLoad game folder (e.g. <code>CannonFodder</code> or <code>CannonFodder2</code>) onto the box below.</li>
+      <li>Click <b>Make 50&nbsp;fps version</b>.</li>
+      <li>Download the ZIP. It contains your <b>complete game folder</b> with the patch already in place. Unpack it and copy the folder to your Amiga (replace the old one; keep a backup first).</li>
+    </ol>
+    <p style="margin:10px 0 0;color:var(--mute);font-size:.93rem">Everything happens inside this page. Your files are never uploaded anywhere, and the page works offline.</p>
+  </div>
+
+  <div id="drop" tabindex="0" role="button" aria-label="Drop your game folder here">
+    <b>Drop your game folder here</b>
+    <small>or click to choose a folder</small>
+  </div>
+  <input id="pickDir" class="hidden" type="file" webkitdirectory directory multiple>
+  <div class="row"><button class="btn ghost" id="pickFiles" type="button">Choose individual files instead</button></div>
+  <input id="pickFilesInput" class="hidden" type="file" multiple>
+
+  <div id="results"></div>
+
+  <div class="row" id="actions" style="display:none">
+    <button class="btn" id="make" type="button">Make 50&nbsp;fps version</button>
+  </div>
+  <div id="out"></div>
+
+  <details class="card">
+    <summary>Which versions are supported?</summary>
+    <ul>
+      <li><b>Cannon Fodder</b> (English), WHDLoad slave 2.0 or the newer 3.x.</li>
+      <li><b>Cannon Fodder 2</b> (English), WHDLoad slave 1.12 up to the newest 1.17.</li>
+      <li>Other language versions (German, French, Italian) are not supported yet &mdash; they need different patch addresses.</li>
+    </ul>
+    <p>The patcher recognises your game file by its contents, so you do not need to know which slave you have. For the newer slaves it also needs the relocation file that is already in your install (<code>fodder.rel</code> for Cannon Fodder, <code>CF2.REL</code> for Cannon Fodder 2); it is found automatically.</p>
+  </details>
+  <details class="card">
+    <summary>I don't have a WHDLoad game folder yet</summary>
+    <p>Install the game the normal way with WHDLoad (from the original disks or disk images, see <a href="https://www.whdload.de/" target="_blank" rel="noopener">whdload.de</a>) and then drop that folder here. This page cannot create the game files for you, and they must come from your own copy of the game.</p>
+  </details>
+  <details class="card">
+    <summary>What exactly does it change?</summary>
+    <p>Inside the ZIP only the game's main program file (<code>FODDERC</code> / <code>CF2</code>) differs from your original, plus, for the newer slaves, the relocation list next to it. Your slave and all other files are copied unchanged. The patch renders two extra frames per game step and moves sprites to in-between positions. On very slow machines or in huge fights the extra frames can be skipped; press <kbd>F9</kbd> to turn the effect off any time.</p>
+    <p>This is experimental. It was tested in an emulator and on a real A1200 with a 68060, mostly in the early missions.</p>
+  </details>
+
+  <footer>Developed with AI assistance (Claude). The page contains only the patch &mdash; no game data.</footer>
+</main>
+
+<script>
+/* Cannon Fodder 50 fps patcher - core (no game data inside, only the patch). */
+'use strict';
+const CF50 = (() => {
+
+  // ---------- helpers ----------
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const hex = u8 => Array.from(u8, b => b.toString(16).padStart(2, '0')).join('');
+  // pure-JS SHA-256 (works on file:// pages where crypto.subtle may be unavailable)
+  const K256 = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+  function sha256(u8) {
+    const n = u8.length, padLen = ((n + 9 + 63) >> 6) << 6, m = new Uint8Array(padLen);
+    m.set(u8); m[n] = 0x80; const dv = new DataView(m.buffer);
+    dv.setUint32(padLen - 8, Math.floor(n / 0x20000000)); dv.setUint32(padLen - 4, (n << 3) >>> 0);
+    const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]), w = new Uint32Array(64);
+    const rr = (x, k) => (x >>> k) | (x << (32 - k));
+    for (let o = 0; o < padLen; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+      for (let i = 16; i < 64; i++) { const s0 = rr(w[i-15],7) ^ rr(w[i-15],18) ^ (w[i-15] >>> 3), s1 = rr(w[i-2],17) ^ rr(w[i-2],19) ^ (w[i-2] >>> 10); w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0; }
+      let [a,b,c,d,e,f,g,h] = H;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rr(e,6) ^ rr(e,11) ^ rr(e,25), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + K256[i] + w[i]) | 0;
+        const S0 = rr(a,2) ^ rr(a,13) ^ rr(a,22), mj = (a & b) ^ (a & c) ^ (b & c), t2 = (S0 + mj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+    }
+    return Array.from(H, x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+
+  // ---------- CRC16 (poly A001, init 0) as used by RNC and WHDLoad ----------
+  const T16 = (() => { const t = new Uint16Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (c >>> 1) ^ 0xA001 : c >>> 1; t[i] = c; } return t; })();
+  const upd16 = (c, b) => ((c >>> 8) ^ T16[(c ^ b) & 0xFF]) & 0xFFFF;
+  function crc16(u8, c = 0) { for (let i = 0; i < u8.length; i++) c = upd16(c, u8[i]); return c; }
+
+  // ---------- RNC method 1 unpacker ----------
+  const isRnc = u8 => u8.length > 18 && u8[0] === 0x52 && u8[1] === 0x4E && u8[2] === 0x43 && u8[3] === 1;
+  function rnc1Unpack(src) {
+    const dv = new DataView(src.buffer, src.byteOffset, src.byteLength);
+    const outlen = dv.getUint32(4), ocrc = dv.getUint16(12);
+    let p = 18, buf = 0, cnt = 0;
+    const byteAt = i => (i < src.length ? src[i] : 0);   // tolerate reads past the end
+    const bit = () => { if (cnt === 0) { buf = byteAt(p) | (byteAt(p + 1) << 8); p += 2; cnt = 16; } const b = buf & 1; buf >>>= 1; cnt--; return b; };
+    const bits = n => { let v = 0; for (let i = 0; i < n; i++) v |= bit() << i; return v; };
+    bit(); bit();
+    const table = () => {
+      const n = bits(5), ll = []; for (let i = 0; i < n; i++) ll.push(bits(4));
+      const m = new Map(); let val = 0;
+      for (let l = 1; l <= 16; l++) for (let i = 0; i < ll.length; i++) if (ll[i] === l) { m.set(l * 65536 + Math.floor(val / 2 ** (32 - l)), i); val += 2 ** (32 - l); }
+      return m;
+    };
+    const dec = tab => {
+      let code = 0;
+      for (let l = 1; l <= 16; l++) {
+        code = (code << 1) | bit();
+        const k = l * 65536 + code;
+        if (tab.has(k)) { let v = tab.get(k); if (v >= 2) v = (1 << (v - 1)) | bits(v - 1); return v; }
+      }
+      throw new Error('corrupt RNC data');
+    };
+    const out = new Uint8Array(outlen); let o = 0;
+    while (o < outlen) {
+      const raw = table(), dist = table(), ln = table();
+      let sub = bits(16);
+      for (;;) {
+        const n = dec(raw);
+        if (n) { for (let i = 0; i < n && o < outlen; i++) out[o++] = byteAt(p + i); p += n; }
+        if (--sub <= 0) break;
+        const d = dec(dist) + 1, l = dec(ln) + 2;
+        if (d > o) throw new Error('corrupt RNC data (distance)');
+        for (let i = 0; i < l && o < outlen; i++) { out[o] = out[o - d]; o++; }
+      }
+    }
+    if (crc16(out) !== ocrc) throw new Error('RNC checksum mismatch');
+    return out;
+  }
+  const unpackIfPacked = u8 => isRnc(u8) ? rnc1Unpack(u8) : u8;
+
+  // ---------- make CRC16 of img equal 'target' by choosing two bytes at 'off' ----------
+  function forgeCrc(img, off, target) {
+    img = Uint8Array.from(img); img[off] = 0; img[off + 1] = 0;
+    const p = crc16(img.subarray(0, off)), suf = img.subarray(off + 2);
+    const k = crc16(suf, 0), cols = []; for (let i = 0; i < 16; i++) cols.push(crc16(suf, 1 << i) ^ k);
+    const F = s => { let r = k; for (let i = 0; i < 16; i++) if ((s >> i) & 1) r ^= cols[i]; return r; };
+    let want = -1; for (let s = 0; s < 65536; s++) if (F(s) === target) { want = s; break; }
+    if (want < 0) throw new Error('CRC adjust failed');
+    for (let b1 = 0; b1 < 256; b1++) { const c1 = upd16(p, b1); for (let b2 = 0; b2 < 256; b2++) if (upd16(c1, b2) === want) { img[off] = b1; img[off + 1] = b2; if (crc16(img) !== target) throw new Error('CRC adjust failed (verify)'); return img; } }
+    throw new Error('CRC adjust failed');
+  }
+
+  // ---------- relocation list editing ----------
+  function editRel(relBytes, g) {
+    relBytes = unpackIfPacked(relBytes);
+    const head = g.relKind === 'cf2' ? g.relHead : 0;
+    if (((relBytes.length - head) & 3) !== 0) throw new Error('unexpected relocation file size');
+    const dv = new DataView(relBytes.buffer, relBytes.byteOffset, relBytes.byteLength);
+    const set = new Set(); for (let i = head; i < relBytes.length; i += 4) set.add(dv.getUint32(i));
+    if (set.size !== g.relOrigCount) throw new Error('relocation file does not match the expected original (' + set.size + ' entries)');
+    for (const r of g.relRemove) if (!set.has(r)) throw new Error('relocation file does not match the expected original');
+    for (const r of g.relRemove) set.delete(r);
+    for (const a of g.relAdd) set.add(a);
+    const arr = Array.from(set).sort((a, b) => a - b);
+    const out = new Uint8Array(head + arr.length * 4); out.set(relBytes.subarray(0, head));
+    const ov = new DataView(out.buffer); arr.forEach((v, i) => ov.setUint32(head + i * 4, v));
+    return out;
+  }
+
+  // ---------- patching ----------
+  function applyPatch(img, g) {
+    const out = Uint8Array.from(img);
+    for (const [off, s] of g.patch) { const d = b64(s); out.set(d, off); }
+    return g.forgeOffset !== undefined ? forgeCrc(out, g.forgeOffset, g.forgeCrc) : out;
+  }
+
+  // ---------- identification ----------
+  // returns {status:'ok'|'patched'|'other', game, img}
+  async function identify(fileBytes, games) {
+    let img; try { img = unpackIfPacked(fileBytes); } catch (e) { return { status: 'other', error: e.message }; }
+    const h = sha256(img);
+    for (const g of games) {
+      if (h === g.origSha) return { status: 'ok', game: g, img, sha: h };
+      if (h === g.outSha) return { status: 'patched', game: g, img, sha: h };
+    }
+    return { status: 'other', sha: h, size: img.length };
+  }
+
+  // ---------- minimal ZIP (store) writer ----------
+  const T32 = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
+  const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = T32[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function makeZip(files) {   // files: [{path, data:Uint8Array}]
+    const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+    const now = new Date(), dt = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate(), tm = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    for (const f of files) {
+      const name = enc.encode(f.path), crc = crc32(f.data), n = f.data.length;
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, tm, true); lh.setUint16(12, dt, true); lh.setUint32(14, crc, true); lh.setUint32(18, n, true); lh.setUint32(22, n, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), name, f.data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, tm, true); ch.setUint16(14, dt, true); ch.setUint32(16, crc, true); ch.setUint32(20, n, true); ch.setUint32(24, n, true); ch.setUint16(28, name.length, true);
+      ch.setUint32(42, off, true);
+      central.push(new Uint8Array(ch.buffer), name);
+      off += 30 + name.length + n;
+    }
+    const csize = central.reduce((a, b) => a + b.length, 0);
+    const eo = new DataView(new ArrayBuffer(22));
+    eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, files.length, true); eo.setUint16(10, files.length, true); eo.setUint32(12, csize, true); eo.setUint32(16, off, true);
+    return new Blob([...parts, ...central, new Uint8Array(eo.buffer)], { type: 'application/zip' });
+  }
+
+  return { b64, hex, sha256, crc16, crc32, rnc1Unpack, isRnc, unpackIfPacked, forgeCrc, editRel, applyPatch, identify, makeZip };
+})();
+if (typeof module !== 'undefined') module.exports = CF50;
+
+</script>
+<script>
+const DATA = {"cf1":{"name":"Cannon Fodder","file":"FODDERC","relfile":"fodder.rel","origSha":"31831ede1fd55fb5e1fc4961c30fd83d8083bb90e5bee1aeeddcea1df3c0d168","outSha":"7bc9c7922f5ba0ea6e1a0a814f31599c52ba8ec1ab75a0e135b702ecddd76797","size":182804,"patch":[[25252,"TvkACSSITnE="],[74888,"EDkACBTlsDoBkmcSE8AACSYisDwAWGYGRnkACSYgMDkACBSIsHwAA2xasHoBZmdOSnkACSYgZkYzwAAJJhpI5//+M8AACSYeM/wAAQAJJhxOuQAKONZCeQAJJhxCeQAJJh4KeQABAAgGEgp5AAIACAYUCnkABAAIBhZM33//TvkACGKYUrkACSYosHwAA28cUrkACSYssHoBBm8GM8AACSYmTnFCeQAJJiRN1kJ5AAkmGkJ5AAkmHmEYTvkACGKuSnkACSYcZghhACYCYQAuXk51SOeAgkH5AA/bLE36AMowEGsIPMA86AAEYAY8/IAAQl4MUP//ZwZB6AB2YOJM30EBTnUmCJa8AA/bLIb8AHYCgwAA///li036AI7dw051SnkACSYgZwR0AE51NgJqAkRDtnwAKG4QNjwAA5Z6AFjFw4X8AANOdXQATnVI5zACYbI0FrR8gABnBpRQYcLQQkzfQAyQeQAIFQZOdUjnMAJhkjQWtHyAAGcMNC4AApRoAARhnNJCTN9ADJJ5AAgVYk51"],[145632,"JUhOcU5xTnE="],[178734,"TrkACSXU"],[178790,"TrkACSX0"]],"relRemove":[25256,145636],"relAdd":[25254,74890,74902,74914,74920,74938,74946,74956,74964,74970,74976,74982,74990,74998,75006,75016,75022,75034,75046,75054,75062,75068,75076,75082,75104,75152,75178,75246,75284],"relOrigCount":6147,"relSha":"a328321fdcfe1a497e1d3548c1054efb54f57be7b46bf51d2f66b3314c91f68d","relOrigSha":"7d5bc5e73647177046f881b9288008575890eb97f8ddd13767e813d61dc785f5","relKind":"flat"},"cf2":{"name":"Cannon Fodder 2","file":"CF2","relfile":"CF2.REL","origSha":"01789af4734b19120753563d1d6d01ce1dfe3bf6f1936e415030eb19c895d438","outSha":"11561e2a446ccd35b30ad1f4432be17e598bb2bab763567d932bbd83d5027106","size":174774,"patch":[[25730,"TvkACSiQTnE="],[75920,"EDkACBTpsDoBkmcSE8AACSoqsDwAWGYGRnkACSooMDkACBSMsHwAA2xasHoBZmdOSnkACSooZkYzwAAJKiJI5//+M8AACSomM/wAAQAJKiROuQAKIWhCeQAJKiRCeQAJKiYKeQABAAgGFgp5AAIACAYYCnkABAAIBhpM33//TvkACGR2UrkACSowsHwAA28cUrkACSo0sHoBBm8GM8AACSouTnFCeQAJKixN1kJ5AAkqIkJ5AAkqJmEYTvkACGSMSnkACSokZghhABTuYQAdSk51SOeAgkH5AA/DLE36AMowEGsIPMA86AAEYAY8/IAAQl4MUP//ZwZB6AB2YOJM30EBTnUmCJa8AA/DLIb8AHYCgwAA///li036AI7dw051SnkACSooZwR0AE51NgJqAkRDtnwAKG4QNjwAA5Z6AFjFw4X8AANOdXQATnVI5zACYbI0FrR8gABnBpRQYcLQQkzfQAyQeQAIFQpOdUjnMAJhkjQWtHyAAGcMNC4AApRoAARhnNJCTN9ADJJ5AAgVZk51"],[139634,"KVBOcU5xTnE="],[173292,"TrkACSnc"],[173348,"TrkACSn8"]],"forgeOffset":76948,"forgeCrc":14493,"relRemove":[25735,139639],"relAdd":[25733,75923,75935,75947,75953,75971,75979,75989,75997,76003,76009,76015,76023,76031,76039,76049,76055,76067,76079,76087,76095,76101,76109,76115,76137,76185,76211,76279,76317],"relHead":1436,"relOrigCount":5360,"relSha":"7d05b33485f77f61cc7bd3bb98e483b91e527eb1849e35cc1156b7bd3cc71f9d","relOrigSha":"c6d2265fd790c7ac66f6b181a1136310f2b3cc6b83342105142334596387e117","relKind":"cf2"}};
+const GAMES = [DATA.cf1, DATA.cf2];
+const $ = id => document.getElementById(id);
+let entries = [];          // {path, size, read(): Promise<Uint8Array>}
+let matches = [];          // detection results
+let built = [];            // {path, data, label}
+
+// ---------- collecting files ----------
+const fromFile = (f, path) => ({ path, size: f.size, read: async () => new Uint8Array(await f.arrayBuffer()) });
+
+// (A) modern way (Chrome/Edge): File System Access handles. Robust against odd file names.
+async function walkHandle(h, prefix, out, failed) {
+  try {
+    if (h.kind === 'file') { const f = await h.getFile(); out.push(fromFile(f, prefix + h.name)); }
+    else if (h.kind === 'directory') {
+      for await (const [, child] of h.entries()) { if (out.length > 30000) break; await walkHandle(child, prefix + h.name + '/', out, failed); }
+    }
+  } catch (err) { failed.push(prefix + h.name); }
+}
+// (B) classic way (all browsers): webkitGetAsEntry. Can fail on some file names, so errors are per entry.
+async function walkEntry(entry, prefix, out, failed) {
+  try {
+    if (entry.isFile) {
+      const f = await new Promise((res, rej) => entry.file(res, rej));
+      out.push(fromFile(f, prefix + entry.name));
+    } else if (entry.isDirectory) {
+      const reader = entry.createReader();
+      for (;;) {
+        const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+        if (!batch.length) break;
+        for (const e of batch) { if (out.length > 30000) break; await walkEntry(e, prefix + entry.name + '/', out, failed); }
+      }
+    }
+  } catch (err) { failed.push(prefix + entry.name); }
+}
+
+async function onDrop(ev) {
+  ev.preventDefault(); ev.stopPropagation(); $('drop').classList.remove('over');
+  // NOTE: everything that touches the DataTransfer must be started synchronously, before the first await
+  const dt = ev.dataTransfer, its = [...(dt && dt.items ? dt.items : [])];
+  const handleP = its.map(i => (i.getAsFileSystemHandle ? i.getAsFileSystemHandle().catch(() => null) : Promise.resolve(null)));
+  const entries2 = its.map(i => (i.webkitGetAsEntry ? i.webkitGetAsEntry() : null)).filter(Boolean);
+  const plain = [...(dt && dt.files ? dt.files : [])];
+  $('results').innerHTML = item('ok', 'Reading files&hellip;', 'One moment.'); $('out').innerHTML = ''; $('actions').style.display = 'none';
+  try {
+    let out = [], failed = [];
+    const handles = (await Promise.all(handleP)).filter(Boolean);
+    if (handles.length) for (const h of handles) await walkHandle(h, '', out, failed);
+    if (!out.length && entries2.length) { out = []; failed = []; for (const e of entries2) await walkEntry(e, '', out, failed); }
+    if (!out.length) for (const f of plain) out.push(fromFile(f, f.name));
+    if (!out.length) { $('results').innerHTML = item('warn', 'Your browser did not hand over the folder', 'Dropping a folder did not work in this browser. Please click the box (or "Choose individual files") and select the folder instead.'); return; }
+    await scan(out, failed);
+  } catch (err) {
+    $('results').innerHTML = item('warn', 'Could not read the dropped folder', 'Please click the box and choose the folder instead. (' + String(err && err.message || err) + ')');
+  }
+}
+// stop the browser from opening a file that is dropped next to the box
+['dragover', 'drop'].forEach(t => window.addEventListener(t, e => e.preventDefault()));
+const fromInput = list => [...list].map(f => fromFile(f, f.webkitRelativePath || f.name));
+
+// ---------- detection ----------
+const base = p => p.slice(p.lastIndexOf('/') + 1);
+const dirOf = p => p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '';
+const lc = s => s.toLowerCase();
+
+async function slaveInfo(list, dir) {
+  // look for *.slave in the data folder's parent (and in the folder itself)
+  const parent = dirOf(dir);
+  const cand = list.filter(e => lc(e.path).endsWith('.slave') && (dirOf(e.path) === parent || dirOf(e.path) === dir) && e.size < 100000);
+  for (const e of cand) {
+    const t = new TextDecoder('latin1').decode(await e.read());
+    const m = t.match(/Version\s+(\d+)\.(\d+)[^\x00]{0,25}/);
+    if (m) return { name: base(e.path), text: m[0].replace(/[^\x20-\x7e]+/g, ' ').trim(), major: +m[1], minor: +m[2] };
+    return { name: base(e.path), text: '', major: 0, minor: 0 };
+  }
+  return null;
+}
+
+let skipped = [];
+async function scan(list, failed) {
+  entries = list; skipped = failed || []; matches = []; built = []; $('out').innerHTML = '';
+  const res = $('results'); res.innerHTML = '';
+  if (!list.length) { res.innerHTML = item('bad', 'Nothing to read', 'No files were received. Try dropping the folder again, or use "click to choose a folder".'); $('actions').style.display = 'none'; return; }
+  const names = new Set(GAMES.map(g => lc(g.file)));
+  const cands = list.filter(e => names.has(lc(base(e.path))) && e.size > 20000 && e.size < 2000000);
+  const seen = new Set();
+  for (const e of cands) {
+    const bytes = await e.read();
+    const id = await CF50.identify(bytes, GAMES);
+    const dir = dirOf(e.path);
+    const relName = id.game ? lc(id.game.relfile) : '';
+    const relEntry = id.game ? list.find(x => dirOf(x.path) === dir && lc(base(x.path)) === relName) : null;
+    const sl = await slaveInfo(list, dir);
+    matches.push({ e, id, dir, relEntry, sl });
+  }
+  render();
+}
+
+function item(cls, title, text) { return `<div class="item ${cls}"><h3>${title}</h3><p>${text}</p></div>`; }
+function slaveText(m) { return m.sl ? `${m.sl.name}${m.sl.text ? ' (' + m.sl.text + ')' : ''}` : 'slave file not found next to it'; }
+
+function needsRel(m) {
+  const g = m.id.game; if (!m.sl) return null;
+  if (g === DATA.cf1) return m.sl.major >= 3;
+  if (g === DATA.cf2) return m.sl.major > 1 || (m.sl.major === 1 && m.sl.minor >= 14);
+  return null;
+}
+
+function render() {
+  const res = $('results'); let html = ''; let usable = 0;
+  if (!matches.length) {
+    html = item('bad', 'Game file not found', 'I could not find <code>FODDERC</code> (Cannon Fodder) or <code>CF2</code> (Cannon Fodder 2) in what you dropped. Drop the whole WHDLoad game folder (the one that contains the <code>.slave</code> file and a <code>data</code> folder).');
+  }
+  for (const m of matches) {
+    const where = `<code>${m.e.path}</code>`;
+    if (m.id.status === 'ok') {
+      const g = m.id.game, nr = needsRel(m);
+      let note = '';
+      if (m.relEntry) note = `Relocation file <code>${base(m.relEntry.path)}</code> found &mdash; it will be updated too.`;
+      else if (nr === true) { html += item('warn', g.name + ' &mdash; slave file found but the relocation file is missing', `${where}<br>Your slave (${slaveText(m)}) needs <code>${g.relfile}</code> in the <code>data</code> folder. Reinstall the game with that slave (or copy the file from your original disk), then drop the folder again.`); continue; }
+      else note = 'No relocation file &mdash; this is the older slave layout, nothing else to update.';
+      html += item('ok', g.name + ' &mdash; ready to patch', `${where}<br>Slave: ${slaveText(m)}.<br>${note}`);
+      usable++; m.usable = true;
+    } else if (m.id.status === 'patched') {
+      html += item('warn', m.id.game.name + ' &mdash; already patched', `${where}<br>This file already contains the 50&nbsp;fps patch. Use your original, unpatched game file.`);
+    } else {
+      html += item('bad', 'Unsupported version', `${where}<br>This game file is not one I know (fingerprint <code>${(m.id.sha || '').slice(0, 16) || 'n/a'}</code>). Only the English releases are supported right now. If you are sure it is the English version, please report this fingerprint.`);
+    }
+  }
+  if (skipped.length) html += item('warn', skipped.length + ' item' + (skipped.length > 1 ? 's' : '') + ' could not be read', 'Your browser could not read: <code>' + skipped.slice(0, 6).map(s => s.replace(/</g, '&lt;')).join('</code>, <code>') + (skipped.length > 6 ? '</code> &hellip;' : '</code>') + '. They will be missing from the complete ZIP. If any of them belongs to the game, click the box and choose the folder instead of dropping it.');
+  res.innerHTML = html;
+  $('actions').style.display = usable ? 'flex' : 'none';
+}
+
+// ---------- patching ----------
+const fmtMB = n => (n / 1048576).toFixed(1) + ' MB';
+let lastFull = null;       // for tests: [{path,data}]
+
+async function make() {
+  const out = $('out'); const msgs = [];
+  out.innerHTML = item('ok', 'Patching&hellip;', 'Packing your game folder into a ZIP. One moment.');
+  const repl = new Map();         // original path -> patched bytes
+  const roots = [];               // install folders (parent of the data folder)
+  const changed = [];             // {path, data, label}
+  for (const m of matches) {
+    if (!m.usable) continue;
+    const g = m.id.game;
+    try {
+      const patched = CF50.applyPatch(m.id.img, g);
+      const add = [[m.e.path, patched]];
+      if (m.relEntry) add.push([m.relEntry.path, CF50.editRel(await m.relEntry.read(), g)]);
+      for (const [p, d] of add) { repl.set(p, d); changed.push({ path: p, data: d, label: base(p) }); }
+      const root = dirOf(m.dir); if (!roots.includes(root)) roots.push(root);
+    } catch (err) {
+      msgs.push(item('bad', g.name + ' &mdash; could not patch', String(err.message || err)));
+    }
+  }
+  if (!changed.length) { out.innerHTML = msgs.join('') || item('bad', 'Nothing was produced', 'Something went wrong.'); return; }
+
+  // complete game folder(s): every file of each install, with the patched files swapped in
+  const full = []; const seen = new Set(); let total = 0;
+  for (const root of roots) {
+    const top = (root ? root.split('/').pop() : 'CannonFodder_game');
+    for (const e of entries) {
+      if (root && !e.path.startsWith(root + '/')) continue;
+      const rel = root ? e.path.slice(root.length + 1) : e.path;
+      const zp = top + '/' + rel; if (seen.has(zp)) continue; seen.add(zp);
+      const data = repl.has(e.path) ? repl.get(e.path) : await e.read();
+      full.push({ path: zp, data }); total += data.length;
+    }
+  }
+  lastFull = full;
+  const topNames = roots.map(r => (r ? r.split('/').pop() : 'CannonFodder_game'));
+  const fullName = (topNames.length === 1 ? topNames[0] : 'CannonFodder_50fps') + '_50fps.zip';
+  const readmeFull = new TextEncoder().encode([
+    'Cannon Fodder 50 fps patch',
+    '==========================',
+    'This ZIP contains your complete game folder with the 50 fps patch already applied.',
+    'Unpack it and copy the game folder to your Amiga (replace the old one; keep a backup first).',
+    'In game, F9 switches the smoothing on and off (on by default).',
+    ''].join('\r\n'));
+  const fullBlob = CF50.makeZip([...full, { path: 'README_50fps.txt', data: readmeFull }]);
+  const changedBlob = CF50.makeZip([...changed.map(f => ({ path: f.path, data: f.data })), { path: 'README_50fps.txt', data: new TextEncoder().encode('Only the changed files. Unpack over your game folder (paths match your install). Back up first. F9 toggles the effect in game.\r\n') }]);
+  const uF = URL.createObjectURL(fullBlob), uC = URL.createObjectURL(changedBlob);
+  let html = msgs.join('');
+  html += `<div class="item ok"><h3>Done &mdash; your complete game folder, patched</h3>
+    <p>${full.length} files (${fmtMB(total)}) in a ZIP. Unpack it and copy the game folder to your Amiga, replacing the old one. Keep a backup of the original first.</p>
+    <div class="row"><a class="btn" style="text-decoration:none" href="${uF}" download="${fullName}">Download complete game folder (ZIP)</a></div>
+    <details><summary>Other downloads</summary>
+      <p>Only the ${changed.length} changed file${changed.length > 1 ? 's' : ''}, to unpack over an existing folder:</p>
+      <div class="row"><a class="btn ghost" style="text-decoration:none" href="${uC}" download="CannonFodder_50fps_changed_files.zip">Changed files only (ZIP)</a>`;
+  changed.forEach(f => { const u = URL.createObjectURL(new Blob([f.data])); html += `<a class="btn ghost" style="text-decoration:none" href="${u}" download="${f.label}">${f.label}</a>`; });
+  html += `</div></details><p style="margin-top:10px">In game: <kbd>F9</kbd> turns the smoothing on/off.</p></div>`;
+  out.innerHTML = html; built = changed;
+}
+
+// ---------- UI wiring ----------
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('over')));
+drop.addEventListener('drop', onDrop);
+drop.addEventListener('click', () => $('pickDir').click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') $('pickDir').click(); });
+$('pickDir').addEventListener('change', e => scan(fromInput(e.target.files)));
+$('pickFiles').addEventListener('click', () => $('pickFilesInput').click());
+$('pickFilesInput').addEventListener('change', e => scan(fromInput(e.target.files)));
+$('make').addEventListener('click', make);
+window.__cf50 = { scan, make, getMatches: () => matches, getBuilt: () => built, getFull: () => lastFull, mkEntry: (path, bytes) => ({ path, size: bytes.length, read: async () => bytes }) };
+</script>
+</body>
+</html>

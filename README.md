@@ -1,0 +1,23 @@
+# Amiga 50 fps patches
+
+Smooth, interpolated **50 fps** motion for classic Amiga games running under WHDLoad. Game speed and logic are unchanged; the patches render extra in-between frames. In every game press **F9** to switch the effect on/off.
+
+Open the site (GitHub Pages) or `index.html`, pick a game, drop your own WHDLoad game folder on its page, and download the patched folder as a ZIP. Everything happens in your browser; the pages contain **only the patch, no game data**.
+
+| Game | Page | Supported | Status |
+|---|---|---|---|
+| Cannon Fodder | `cannon-fodder.html` | English, slave 2.0 and 3.x | tested on real A1200/68060 |
+| Cannon Fodder 2 | `cannon-fodder.html` | English, slave 1.12 to 1.17 | tested on real A1200/68060 |
+| The Chaos Engine (ECS) | `chaos-engine.html` | slave 2.1 (16.04.2020), needs 2 MB chip | experimental, emulator, first two levels |
+
+## Layout
+
+Each game page is one self-contained HTML file (`cannon-fodder.html`, `chaos-engine.html`; patch code and logic included, readable, no external requests). No game data must be committed (see `.gitignore`).
+
+## Disclaimer
+
+Unofficial and not affiliated with the original developers, publishers or the WHDLoad authors. You need your own legal copy of each game. Back up your files before using any patch.
+
+*Developed with AI assistance (Claude).*
+
+MIT licensed (see `LICENSE`).

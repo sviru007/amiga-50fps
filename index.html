@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amiga 50 fps patches for WHDLoad games</title>
+<meta name="description" content="Smooth, interpolated 50 fps motion for classic Amiga games running under WHDLoad. Patch pages that work in your browser; no game data included.">
+<style>
+  :root { --bg:#f6f4ef; --card:#ffffff; --ink:#1d1b16; --mute:#6b665b; --line:#dcd7ca; --accent:#c4501b; --accent2:#9a3c12; --ok:#1f7a3d; --warn:#a15c00; --okbg:#e6f4ea; --warnbg:#fff4e0; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --card:#211e17; --ink:#efeadc; --mute:#a39d8d; --line:#3a3528; --accent:#e8743b; --accent2:#ff9a66; --ok:#6fcf8c; --warn:#f0b35a; --okbg:#173222; --warnbg:#38290f; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 30px 16px 60px; }
+  h1 { font-size: 1.9rem; margin: 0 0 6px; letter-spacing: -.01em; }
+  h2 { font-size: 1.25rem; margin: 30px 0 10px; }
+  .sub { color: var(--mute); margin: 0 0 22px; font-size: 1.05rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 14px 0; }
+  .game { display: grid; grid-template-columns: 1fr auto; gap: 8px 18px; align-items: start; }
+  .game h3 { margin: 0; font-size: 1.15rem; }
+  .game p { margin: 6px 0 0; color: var(--mute); font-size: .95rem; }
+  .game .meta { font-size: .85rem; color: var(--mute); margin-top: 8px; }
+  .tag { display:inline-block; font-size:.75rem; font-weight:650; border-radius: 999px; padding: 1px 9px; margin-right: 6px; border:1px solid var(--line); }
+  .tag.ok { background: var(--okbg); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+  .tag.warn { background: var(--warnbg); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+  .btn { display:inline-block; text-decoration:none; border-radius: 10px; padding: 10px 18px; font-weight: 650; background: var(--accent); color: #fff; white-space: nowrap; }
+  .btn:hover { background: var(--accent2); }
+  @media (max-width: 640px) { .game { grid-template-columns: 1fr; } }
+  code, kbd { font: .88em ui-monospace,Consolas,monospace; background: color-mix(in srgb, var(--mute) 14%, transparent); padding: 1px 5px; border-radius: 5px; }
+  kbd { border:1px solid var(--line); border-bottom-width:2px; background:none; }
+  a { color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; } th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; } th { color: var(--mute); font-weight: 600; }
+  footer { color: var(--mute); font-size: .85rem; margin-top: 30px; }
+  ul { margin: 6px 0; padding-left: 22px; } li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Amiga 50&nbsp;fps patches</h1>
+  <p class="sub">Smooth, interpolated 50&nbsp;fps motion for classic Amiga games that run under <a href="https://www.whdload.de/" target="_blank" rel="noopener">WHDLoad</a>. Game speed and logic stay exactly the same; only the picture gets the extra in-between frames. In every game <kbd>F9</kbd> switches the effect on and off.</p>
+
+  <div class="card">
+    <b>How to use</b>
+    <ol>
+      <li>Pick a game below and open its patch page.</li>
+      <li>Drop your own WHDLoad game folder on the page. Everything runs in your browser; nothing is uploaded and the page works offline.</li>
+      <li>Download the ZIP with your complete game folder, patched. Copy it to your Amiga (keep a backup of the original).</li>
+    </ol>
+    <p style="margin:8px 0 0;color:var(--mute);font-size:.93rem">These pages contain <b>only the patch, no game data</b>. You need your own legal copy of each game and its WHDLoad install.</p>
+  </div>
+
+  <h2>Games</h2>
+
+  <div class="card game">
+    <div>
+      <h3>Cannon Fodder</h3>
+      <p>The game steps its logic about 17 times a second and redraws once per step. The patch renders extra frames between the steps and moves every sprite to an in-between position, so troops, bullets and scrolling look smooth at 50&nbsp;fps.</p>
+      <div class="meta"><span class="tag ok">tested on real A1200/68060</span> English version &middot; WHDLoad slave 2.0 and 3.x &middot; <a href="https://www.whdload.de/games/CannonFodder.html" target="_blank" rel="noopener">WHDLoad page</a></div>
+    </div>
+    <a class="btn" href="cannon-fodder.html">Patch page</a>
+  </div>
+
+  <div class="card game">
+    <div>
+      <h3>Cannon Fodder 2</h3>
+      <p>Same technique as the first game, with the extra relocation and checksum handling the newer slaves need. Handled by the same page as Cannon Fodder: it recognises which game you dropped.</p>
+      <div class="meta"><span class="tag ok">tested on real A1200/68060</span> English version &middot; WHDLoad slave 1.12 up to 1.17 &middot; <a href="https://www.whdload.de/games/CannonFodder2.html" target="_blank" rel="noopener">WHDLoad page</a></div>
+    </div>
+    <a class="btn" href="cannon-fodder.html">Patch page</a>
+  </div>
+
+  <div class="card game">
+    <div>
+      <h3>The Chaos Engine</h3>
+      <p>Logic runs at 25 steps a second. The patch renders one extra frame between two steps with the camera, enemies, players and bullets halfway to their previous position (explosion and effect lifetimes are preserved), giving a steady 50&nbsp;fps and visibly smoother scrolling.</p>
+      <div class="meta"><span class="tag warn">experimental</span> ECS game, WHDLoad slave 2.1 (16.04.2020) &middot; needs 2&nbsp;MB chip RAM (stock A1200) &middot; tested in an emulator through the first two levels &middot; <a href="https://www.whdload.de/games/ChaosEngine.html" target="_blank" rel="noopener">WHDLoad page</a></div>
+    </div>
+    <a class="btn" href="chaos-engine.html">Patch page</a>
+  </div>
+
+  <h2>How the patches work</h2>
+  <div class="card">
+    <ul>
+      <li>The game's main program is unpacked, a small hook is added to its main loop, and the file is packed again (the Chaos Engine page contains its own RNC packer; the checksum the slave verifies is fixed automatically).</li>
+      <li>Every logic step the hook renders an extra frame with camera and objects interpolated between the previous and the current position, then lets the game render its real frame. The real game state is restored afterwards, so gameplay is unchanged.</li>
+      <li>Cannon Fodder uses a small relocation-list update for newer slaves; Chaos Engine copies its hook to high chip RAM at start because the game overwrites all of its own expansion memory when loading a level.</li>
+      <li>On very slow machines or in huge fights the extra frames can be skipped. Press <kbd>F9</kbd> to turn the effect off at any time.</li>
+    </ul>
+  </div>
+
+  <h2>Status at a glance</h2>
+  <div class="card">
+    <table>
+      <tr><th>Game</th><th>Platform tested</th><th>Notes</th></tr>
+      <tr><td>Cannon Fodder</td><td>Copperline emulator, real A1200 (68060)</td><td>Mostly early missions</td></tr>
+      <tr><td>Cannon Fodder 2</td><td>Copperline emulator, real A1200 (68060)</td><td>Mostly early missions</td></tr>
+      <tr><td>The Chaos Engine</td><td>Copperline emulator (A1200, 4&nbsp;MB fast)</td><td>Cold start through intro, menus, levels 1 and 2; real hardware and later levels still to be tested</td></tr>
+    </table>
+    <p style="color:var(--mute);font-size:.9rem;margin:10px 0 0">Reports from real hardware are very welcome (please open an issue and include the game, slave version and machine).</p>
+  </div>
+
+  <footer>
+    Unofficial; not affiliated with the original developers, publishers or the WHDLoad authors. Patches build on the work of the original WHDLoad slave authors (for Chaos Engine: MiCK, Wepl, JOTD and Harry). Inspired by <a href="https://github.com/Vesuri/whdload" target="_blank" rel="noopener">Vesuri/whdload</a>. Back up your files before using any patch. Developed with AI assistance (Claude). MIT licensed.
+  </footer>
+</main>
+</body>
+</html>

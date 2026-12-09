@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Chaos Engine 50 fps patcher</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#ffffff; --ink:#1d1b16; --mute:#6b665b; --line:#dcd7ca; --accent:#c4501b; --accent2:#9a3c12; --ok:#1f7a3d; --warn:#a15c00; --bad:#b3261e; --okbg:#e6f4ea; --warnbg:#fff4e0; --badbg:#fdecea; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --card:#211e17; --ink:#efeadc; --mute:#a39d8d; --line:#3a3528; --accent:#e8743b; --accent2:#ff9a66; --ok:#6fcf8c; --warn:#f0b35a; --bad:#ff8a80; --okbg:#173222; --warnbg:#38290f; --badbg:#3a1a17; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 16px 60px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: var(--mute); margin: 0 0 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 16px 0; }
+  ol.steps { margin: 6px 0 0; padding-left: 22px; } ol.steps li { margin: 6px 0; }
+  #drop { border: 2px dashed var(--line); border-radius: 14px; padding: 34px 16px; text-align: center; background: var(--card); transition: .15s; cursor: pointer; }
+  #drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+  #drop b { font-size: 1.1rem; } #drop small { display:block; color: var(--mute); margin-top: 6px; }
+  .btn { appearance: none; border: 0; border-radius: 10px; padding: 12px 20px; font: inherit; font-weight: 650; background: var(--accent); color: #fff; cursor: pointer; }
+  .btn:hover { background: var(--accent2); } .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 8px 14px; font-weight: 600; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top: 10px; }
+  .item { border-radius: 10px; padding: 10px 14px; margin: 8px 0; border: 1px solid var(--line); }
+  .item.ok { background: var(--okbg); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+  .item.warn { background: var(--warnbg); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+  .item.bad { background: var(--badbg); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+  .item h3 { margin: 0 0 2px; font-size: 1rem; } .item p { margin: 2px 0; color: var(--mute); font-size: .93rem; }
+  .item code, code { font: .85em ui-monospace,Consolas,monospace; background: color-mix(in srgb, var(--mute) 14%, transparent); padding: 1px 5px; border-radius: 5px; word-break: break-all; }
+  details { margin: 10px 0; } summary { cursor: pointer; font-weight: 600; } details p, details li { color: var(--mute); }
+  .hidden { display: none; } a { color: var(--accent); }
+  footer { color: var(--mute); font-size: .85rem; margin-top: 26px; }
+  kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:0 6px; font: .9em ui-monospace,Consolas,monospace; }
+</style>
+</head>
+<body>
+<main>
+  <p class="all-games" style="margin:0 0 10px"><a href="./">&larr; All 50&nbsp;fps patches</a></p>
+  <h1>The Chaos Engine 50&nbsp;fps patcher</h1>
+  <p class="sub">Smooth, interpolated 50&nbsp;fps motion for the Amiga version of The Chaos Engine (WHDLoad, ECS). Game speed and logic stay the same. In game, press <kbd>F9</kbd> to switch the effect on and off (on by default).</p>
+
+  <div class="card">
+    <b>How it works</b>
+    <ol class="steps">
+      <li>Drag your WHDLoad game folder (the one called <code>ChaosEngine</code>, with <code>ChaosEngine.slave</code>, <code>Disk.1</code> and <code>Disk.2</code> in it) onto the box below.</li>
+      <li>Click <b>Make 50&nbsp;fps version</b>. It takes about half a minute.</li>
+      <li>Download the ZIP. It contains your <b>complete game folder</b> with the patch already in place. Unpack it and copy the folder to your Amiga (replace the old one; keep a backup first).</li>
+    </ol>
+    <p style="margin:10px 0 0;color:var(--mute);font-size:.93rem">Everything happens inside this page. Your files are never uploaded anywhere, and the page works offline. It contains only the patch, no game data.</p>
+  </div>
+
+  <div id="drop" tabindex="0" role="button" aria-label="Drop your game folder here">
+    <b>Drop your game folder here</b>
+    <small>or click to choose a folder</small>
+  </div>
+  <input id="pickDir" class="hidden" type="file" webkitdirectory directory multiple>
+  <div class="row"><button class="btn ghost" id="pickFiles" type="button">Choose individual files instead</button></div>
+  <input id="pickFilesInput" class="hidden" type="file" multiple>
+
+  <div id="results"></div>
+  <div class="row" id="actions" style="display:none">
+    <button class="btn" id="make" type="button">Make 50&nbsp;fps version</button>
+  </div>
+  <div id="out"></div>
+
+  <details class="card">
+    <summary>Which version is supported?</summary>
+    <ul>
+      <li><b>The Chaos Engine</b> WHDLoad install by MiCK/Wepl/JOTD/Harry, slave <b>2.1 (16.04.2020)</b>, the ECS game (<code>Disk.1</code> / <code>Disk.2</code>).</li>
+      <li>The AGA and CD&sup3;&sup2; versions in the same install are not supported yet.</li>
+    </ul>
+    <p>The page recognises your <code>Disk.1</code> by its contents and tells you if it is not the expected one.</p>
+  </details>
+  <details class="card">
+    <summary>I don't have a WHDLoad game folder yet</summary>
+    <p>Install the game the normal way with WHDLoad (from the original disks or disk images, see <a href="https://www.whdload.de/" target="_blank" rel="noopener">whdload.de</a>) and then drop that folder here. This page cannot create the game files for you, and they must come from your own copy of the game.</p>
+  </details>
+  <details class="card">
+    <summary>What exactly does it change?</summary>
+    <p>Only <code>Disk.1</code> differs from your original (the packed game program inside it is unpacked, extended and packed again). The slave, <code>Disk.2</code> and all other files are copied unchanged. The patch renders one extra frame between two game steps and moves the camera, sprites and objects to in-between positions. It needs at least <b>2&nbsp;MB chip RAM</b> (a stock A1200 is fine): a small helper is copied into high chip RAM at start. Press <kbd>F9</kbd> to turn the effect off any time.</p>
+    <p>This is experimental. It was tested in an emulator (A1200, 4&nbsp;MB fast) through the first levels; other levels and real hardware are still to be tested.</p>
+  </details>
+
+  <footer>Developed with AI assistance (Claude). The page contains only the patch &mdash; no game data.</footer>
+</main>
+
+<script>
+/* Chaos Engine 50 fps patcher - core (no game data inside, only the patch). */
+'use strict';
+const CE50 = (() => {
+
+  // ---------- helpers ----------
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const hex = u8 => Array.from(u8, b => b.toString(16).padStart(2, '0')).join('');
+  // pure-JS SHA-256 (works on file:// pages where crypto.subtle may be unavailable)
+  const K256 = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+  function sha256(u8) {
+    const n = u8.length, padLen = ((n + 9 + 63) >> 6) << 6, m = new Uint8Array(padLen);
+    m.set(u8); m[n] = 0x80; const dv = new DataView(m.buffer);
+    dv.setUint32(padLen - 8, Math.floor(n / 0x20000000)); dv.setUint32(padLen - 4, (n << 3) >>> 0);
+    const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]), w = new Uint32Array(64);
+    const rr = (x, k) => (x >>> k) | (x << (32 - k));
+    for (let o = 0; o < padLen; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+      for (let i = 16; i < 64; i++) { const s0 = rr(w[i-15],7) ^ rr(w[i-15],18) ^ (w[i-15] >>> 3), s1 = rr(w[i-2],17) ^ rr(w[i-2],19) ^ (w[i-2] >>> 10); w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0; }
+      let [a,b,c,d,e,f,g,h] = H;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rr(e,6) ^ rr(e,11) ^ rr(e,25), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + K256[i] + w[i]) | 0;
+        const S0 = rr(a,2) ^ rr(a,13) ^ rr(a,22), mj = (a & b) ^ (a & c) ^ (b & c), t2 = (S0 + mj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+    }
+    return Array.from(H, x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+
+  // ---------- CRC16 (poly A001, init 0) as used by RNC and WHDLoad ----------
+  const T16 = (() => { const t = new Uint16Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (c >>> 1) ^ 0xA001 : c >>> 1; t[i] = c; } return t; })();
+  const upd16 = (c, b) => ((c >>> 8) ^ T16[(c ^ b) & 0xFF]) & 0xFFFF;
+  function crc16(u8, c = 0) { for (let i = 0; i < u8.length; i++) c = upd16(c, u8[i]); return c; }
+
+
+  // ---------- RNC method 2 unpacker (as used by the game's own loader) ----------
+  function rnc2Unpack(data, off) {
+    const dv = new DataView(data.buffer, data.byteOffset + off);
+    if (data[off] !== 0x52 || data[off + 1] !== 0x4E || data[off + 2] !== 0x43 || data[off + 3] !== 2) throw new Error('no RNC2 block');
+    const ulen = dv.getUint32(4), plen = dv.getUint32(8);
+    const src = new Uint8Array(plen + 32); src.set(data.subarray(off, off + 18 + plen));
+    const out = new Uint8Array(ulen); let o = 0, p = 18, d7 = 0x80;
+    const byte = () => src[p++];
+    const bit = () => { let c = (d7 >> 7) & 1; d7 = (d7 << 1) & 0xFF; if (d7 === 0) { const t = byte(); c = (t >> 7) & 1; d7 = ((t << 1) | 1) & 0xFF; } return c; };
+    const offset = () => {
+      if (bit() === 0) return 0;
+      const x = bit(), y = bit();
+      if (y) { const z = bit(); let d6 = 4 | (x << 1) | z; if (bit() === 0) d6 = (d6 << 1) | bit(); return d6; }
+      if (x) return 1;
+      return 2 | bit();
+    };
+    bit(); bit();
+    for (;;) {
+      if (bit() === 0) { out[o++] = byte(); continue; }
+      let d5 = 2, d6 = 0;
+      if (bit() === 0) {
+        d5 = (d5 << 1) | bit();
+        if (bit() !== 0) {
+          d5 -= 1; d5 = (d5 << 1) | bit();
+          if (d5 === 9) { let n = 0; for (let i = 0; i < 4; i++) n = (n << 1) | bit(); for (let i = 0; i < 4 * (n + 3); i++) out[o++] = byte(); continue; }
+        }
+        d6 = offset();
+      } else if (bit() === 0) { d5 = 2; }
+      else {
+        d5 = 3;
+        if (bit() !== 0) { const x = byte(); if (x === 0) { if (bit() === 1) continue; break; } d5 = x + 8; }
+        d6 = offset();
+      }
+      const dist = ((d6 << 8) | byte()) + 1;
+      for (let i = 0; i < d5; i++) { out[o] = out[o - dist]; o++; }
+    }
+    if (o !== ulen) throw new Error('RNC2 length mismatch');
+    return { out, packedTotal: 18 + plen };
+  }
+
+  // ---------- RNC method 2 packer (optimal parse, same cost model as the unpacker) ----------
+  const hiBits = hi => hi === 0 ? 1 : hi === 1 ? 3 : hi < 4 ? 4 : hi < 8 ? 5 : 6;
+  const lenBits = L => L === 2 ? 2 : L === 3 ? 3 : L <= 5 ? 3 : L <= 8 ? 4 : 11;
+  function hiCode(hi) {
+    if (hi === 0) return [0];
+    if (hi === 1) return [1, 1, 0];
+    if (hi < 4) return [1, 0, 0, hi & 1];
+    if (hi < 8) return [1, (hi >> 1) & 1, 1, hi & 1, 1];
+    const b = hi & 1, v = hi >> 1; return [1, (v >> 1) & 1, 1, v & 1, 0, b];
+  }
+  function lenCode(L) {
+    switch (L) { case 2: return [1, 0]; case 3: return [1, 1, 0]; case 4: return [0, 0, 0]; case 5: return [0, 1, 0]; case 6: return [0, 0, 1, 0]; case 7: return [0, 0, 1, 1]; case 8: return [0, 1, 1, 0]; default: return [1, 1, 1]; }
+  }
+  const CHAIN_CAP = 150;
+  // returns tokens as flat Int32Array [pos, type(0 lit,1 raw,2 match), len, dist]*
+  async function parse(u, progress) {
+    const n = u.length, MAXD = 4096, INF = 0x3fffffff;
+    const head3 = new Int32Array(1 << 24).fill(-1), prev3 = new Int32Array(n).fill(-1);
+    const head2 = new Int32Array(65536).fill(-1), prev2 = new Int32Array(n).fill(-1);
+    for (let i = 0; i < n; i++) {
+      if (i + 2 < n) { const k = (u[i] << 16) | (u[i + 1] << 8) | u[i + 2]; prev3[i] = head3[k]; head3[k] = i; }
+      if (i + 1 < n) { const k = (u[i] << 8) | u[i + 1]; prev2[i] = head2[k]; head2[k] = i; }
+    }
+    const cost = new Int32Array(n + 1), ctype = new Uint8Array(n + 1), clen = new Int32Array(n + 1), cdist = new Int32Array(n + 1);
+    const bl5 = new Int32Array(5), bd5 = new Int32Array(5);
+    for (let i = n - 1; i >= 0; i--) {
+      let best = cost[i + 1] + 9, ty = 0, bl = 1, bd = 0;
+      for (let L = 12; L <= 72; L += 4) { if (i + L > n) break; const c = 9 + 8 * L + cost[i + L]; if (c < best) { best = c; ty = 1; bl = L; bd = 0; } }
+      if (i + 2 <= n) { const j = prev2[i]; if (j >= 0 && i - j <= 256) { const c = 11 + cost[i + 2]; if (c < best) { best = c; ty = 2; bl = 2; bd = i - j; } } }
+      if (i + 3 <= n) {
+        bl5.fill(0); bd5.fill(0);
+        let j = prev3[i], cnt = 0;
+        while (j >= 0 && cnt < CHAIN_CAP) {
+          const d = i - j; if (d > MAXD) break;
+          let m = 3; const lim = Math.min(263, n - i);
+          while (m < lim && u[j + m] === u[i + m]) m++;
+          const hi = (d - 1) >> 8, cl = hi === 0 ? 0 : hi === 1 ? 1 : hi < 4 ? 2 : hi < 8 ? 3 : 4;
+          if (m > bl5[cl]) { bl5[cl] = m; bd5[cl] = d; }
+          j = prev3[j]; cnt++;
+        }
+        for (let cl = 0; cl < 5; cl++) {
+          const m = bl5[cl]; if (!m) continue; const d = bd5[cl], hb = hiBits((d - 1) >> 8);
+          for (let L = 3; L <= m; L++) {
+            if (L > 24 && L < m - 3) continue;
+            const c = 1 + lenBits(L) + hb + 8 + cost[i + L];
+            if (c < best) { best = c; ty = 2; bl = L; bd = d; }
+          }
+        }
+      }
+      cost[i] = best; ctype[i] = ty; clen[i] = bl; cdist[i] = bd;
+      if (progress && (i & 0x3fff) === 0) { progress(1 - i / n); await new Promise(r => setTimeout(r, 0)); }
+    }
+    const toks = []; let i = 0;
+    while (i < n) { toks.push(i, ctype[i], clen[i], cdist[i]); i += ctype[i] === 0 ? 1 : clen[i]; }
+    return Int32Array.from(toks);
+  }
+  function encode(u, toks) {
+    const out = []; let bidx = -1, bcnt = 8;
+    const bit = v => { if (bcnt === 8) { bidx = out.length; out.push(0); bcnt = 0; } if (v) out[bidx] |= 0x80 >> bcnt; bcnt++; };
+    const bits = a => { for (const v of a) bit(v); };
+    bit(0); bit(0);
+    const ends = [], cons = [];
+    for (let k = 0; k < toks.length; k += 4) {
+      const i = toks[k], ty = toks[k + 1], L = toks[k + 2], d = toks[k + 3];
+      if (ty === 0) { bit(0); out.push(u[i]); }
+      else if (ty === 1) { bit(1); bits([0, 1, 1, 1]); const nn = L / 4 - 3; bits([(nn >> 3) & 1, (nn >> 2) & 1, (nn >> 1) & 1, nn & 1]); for (let t = 0; t < L; t++) out.push(u[i + t]); }
+      else { bit(1); bits(lenCode(L)); if (L >= 9) out.push(L - 8); const dd = d - 1, hi = dd >> 8; if (L !== 2) bits(hiCode(hi)); out.push(dd & 255); }
+      cons.push(out.length); ends.push(k + 4 < toks.length ? toks[k + 4] : u.length);
+    }
+    bit(1); bits([1, 1, 1]); out.push(0); bit(0);
+    const plen = out.length, n = u.length; let worst = -1e9;
+    for (let k = 0; k < cons.length; k++) worst = Math.max(worst, ends[k] - (n - plen + cons[k]));
+    return { stream: Uint8Array.from(out), leeway: Math.max(worst, 0) + 16 };
+  }
+  async function rnc2Pack(u, progress) {
+    const toks = await parse(u, progress), { stream, leeway } = encode(u, toks);
+    const blob = new Uint8Array(18 + stream.length), dv = new DataView(blob.buffer);
+    blob.set([0x52, 0x4E, 0x43, 2]); dv.setUint32(4, u.length); dv.setUint32(8, stream.length);
+    blob[16] = Math.min(leeway, 255); blob[17] = 1; blob.set(stream, 18);
+    return { blob, leeway };
+  }
+
+  // ---------- make CRC16 of img equal 'target' by choosing two bytes at 'off' ----------
+  function forgeCrc(img, off, target) {
+    img = Uint8Array.from(img); img[off] = 0; img[off + 1] = 0;
+    const p = crc16(img.subarray(0, off)), suf = img.subarray(off + 2);
+    const k = crc16(suf, 0), cols = []; for (let i = 0; i < 16; i++) cols.push(crc16(suf, 1 << i) ^ k);
+    const F = s => { let r = k; for (let i = 0; i < 16; i++) if ((s >> i) & 1) r ^= cols[i]; return r; };
+    let want = -1; for (let s = 0; s < 65536; s++) if (F(s) === target) { want = s; break; }
+    if (want < 0) throw new Error('CRC adjust failed');
+    for (let b1 = 0; b1 < 256; b1++) { const c1 = upd16(p, b1); for (let b2 = 0; b2 < 256; b2++) if (upd16(c1, b2) === want) { img[off] = b1; img[off + 1] = b2; if (crc16(img) !== target) throw new Error('CRC adjust failed (verify)'); return img; } }
+    throw new Error('CRC adjust failed');
+  }
+
+
+  // ---------- the Chaos Engine patch ----------
+  // p = DATA.ce (constants + bootstrap bytes); disk = original Disk.1 bytes. Returns the patched Disk.1.
+  const RNC_OFF = 0x9e1c, STAGE = 0x9c00;
+  async function patchDisk(disk, p, progress) {
+    const boot = b64(p.boot);
+    const { out: u } = rnc2Unpack(disk, RNC_OFF);
+    const dvd = new DataView(disk.buffer, disk.byteOffset);
+    const L = dvd.getUint32(0x9e14);
+    if (L !== p.L || u.length !== p.ulen) throw new Error('unexpected game file layout');
+    const dvu = new DataView(u.buffer);
+    const n = dvu.getUint32(L + 4);
+    if (dvu.getUint32(L) !== 0x3ec || dvu.getUint32(L + 8) !== 0 || L + 16 + 4 * n !== u.length) throw new Error('unexpected relocation block');
+    if (dvu.getUint32(p.site + 2) !== p.siteOrig) throw new Error('unexpected code at the patch address');
+    const hpad = (boot.length + 3) & ~3, newL = p.hk + hpad;
+    if (newL !== p.newL) throw new Error('bootstrap size mismatch');
+    const img = new Uint8Array(newL + 16 + 4 * n); img.set(u.subarray(0, L));
+    new DataView(img.buffer).setUint32(p.site + 2, p.hk);
+    img.set(boot, p.hk);
+    img.set(u.subarray(L), newL);
+    const { blob, leeway } = await rnc2Pack(img, progress);
+    const outLeeway = leeway + 32;
+    if (outLeeway > 255) throw new Error('packer leeway too large');
+    blob[16] = outLeeway;
+    const d = Uint8Array.from(disk), dv = new DataView(d.buffer);
+    dv.setUint32(STAGE + 0x18, p.hunkBytes / 4);
+    const payloadLongs = (8 + blob.length + 3) >> 2, padEnd = 0x9e14 + payloadLongs * 4;
+    if (padEnd + 4 > 0x1e800) throw new Error('packed game file does not fit (' + blob.length + ' bytes)');
+    dv.setUint32(0x9e10, payloadLongs); dv.setUint32(0x9e14, newL); dv.setUint32(0x9e18, newL / 4);
+    d.fill(0, RNC_OFF, 0x1e800); d.set(blob, RNC_OFF); dv.setUint32(padEnd, 0x3f2);
+    const fixed = forgeCrc(d.subarray(STAGE, STAGE + 0x10000), RNC_OFF + 12 - STAGE, 0xA91A);
+    d.set(fixed, STAGE);
+    if (crc16(d.subarray(STAGE, STAGE + 0x10000)) !== 0xA91A) throw new Error('checksum fix failed');
+    return d;
+  }
+
+  // ---------- minimal ZIP (store) writer ----------
+  const T32 = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
+  const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = T32[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function makeZip(files) {   // files: [{path, data:Uint8Array}]
+    const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+    const now = new Date(), dt = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate(), tm = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    for (const f of files) {
+      const name = enc.encode(f.path), crc = crc32(f.data), n = f.data.length;
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, tm, true); lh.setUint16(12, dt, true); lh.setUint32(14, crc, true); lh.setUint32(18, n, true); lh.setUint32(22, n, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), name, f.data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, tm, true); ch.setUint16(14, dt, true); ch.setUint32(16, crc, true); ch.setUint32(20, n, true); ch.setUint32(24, n, true); ch.setUint16(28, name.length, true);
+      ch.setUint32(42, off, true);
+      central.push(new Uint8Array(ch.buffer), name);
+      off += 30 + name.length + n;
+    }
+    const csize = central.reduce((a, b) => a + b.length, 0);
+    const eo = new DataView(new ArrayBuffer(22));
+    eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, files.length, true); eo.setUint16(10, files.length, true); eo.setUint32(12, csize, true); eo.setUint32(16, off, true);
+    return new Blob([...parts, ...central, new Uint8Array(eo.buffer)], { type: 'application/zip' });
+  }
+
+
+  return { b64, hex, sha256, crc16, crc32, rnc2Unpack, rnc2Pack, forgeCrc, patchDisk, makeZip };
+})();
+if (typeof module !== 'undefined') module.exports = CE50;
+
+</script>
+<script>
+const DATA = {"ce":{"name":"The Chaos Engine (ECS)","L":460324,"ulen":467768,"site":1470,"siteOrig":9788,"hk":503552,"newL":504036,"hunkBytes":513528,"boot":"SOeA4EH6//qR/AAHrwBD+gBERfkAHgAAMDwAYyTZUcj//EX5AB4AACAI0aoA+NGqAP7RqgEE0aoBCtGqAVRD6AXAIrwAHgAATN8HAU75AB4AAE5xSOf//kn6AXwQLQf8sCwAAmcQGUAAArA8AFhmBkZUQmwABEpUZwobfAACCatgAAEgG3wAAQmrSmwABGYKYQABGjl8AAEABDAtCfQ5QAAKNACUbAAGNgJqAkRDtnwAIG4I4kKQQjtACfQwLQn2OUAADDQAlGwACDYCagJEQ7Z8ACBuCOJCkEI7QAn2Te096EP6A3BF+gT8fmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHZRz/+2Qe0cNEP6BjYwPACLIthRyP/8TrkAACY8TrkAAaZETrkAAMXOTrkAAEI4SfoAckH6BgxD7Rw0MDwAiyLYUcj//DtsAAoJ9DtsAAwJ9k3tPehF+gRafmM8mj1aAAJN7gB2Uc//9FNtCbphCkzff/9O+QAAJjxJ+gAoOW0J9AAGOW0J9gAITe096EP6ApJ+YzLWMu4AAk3uAHZRz//0TnUAAAAAAAAAAAAAAAAAAA==","origSha":"219ff0065be8faf14e24586f63c033ba9a47571f724f884a22331f87ee2b30f4","outSha":"2803cd255d2f9ec35a267328dca017f2c14db00a5522bdf88891e2f246266fbf"}};
+const CE = DATA.ce;
+const $ = id => document.getElementById(id);
+let entries = [], matches = [], skipped = [];
+let lastFull = null;
+
+// ---------- collecting files ----------
+const fromFile = (f, path) => ({ path, size: f.size, read: async () => new Uint8Array(await f.arrayBuffer()) });
+
+// (A) modern way (Chrome/Edge): File System Access handles. Robust against odd file names.
+async function walkHandle(h, prefix, out, failed) {
+  try {
+    if (h.kind === 'file') { const f = await h.getFile(); out.push(fromFile(f, prefix + h.name)); }
+    else if (h.kind === 'directory') {
+      for await (const [, child] of h.entries()) { if (out.length > 30000) break; await walkHandle(child, prefix + h.name + '/', out, failed); }
+    }
+  } catch (err) { failed.push(prefix + h.name); }
+}
+// (B) classic way (all browsers): webkitGetAsEntry. Can fail on some file names, so errors are per entry.
+async function walkEntry(entry, prefix, out, failed) {
+  try {
+    if (entry.isFile) {
+      const f = await new Promise((res, rej) => entry.file(res, rej));
+      out.push(fromFile(f, prefix + entry.name));
+    } else if (entry.isDirectory) {
+      const reader = entry.createReader();
+      for (;;) {
+        const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+        if (!batch.length) break;
+        for (const e of batch) { if (out.length > 30000) break; await walkEntry(e, prefix + entry.name + '/', out, failed); }
+      }
+    }
+  } catch (err) { failed.push(prefix + entry.name); }
+}
+
+async function onDrop(ev) {
+  ev.preventDefault(); ev.stopPropagation(); $('drop').classList.remove('over');
+  // NOTE: everything that touches the DataTransfer must be started synchronously, before the first await
+  const dt = ev.dataTransfer, its = [...(dt && dt.items ? dt.items : [])];
+  const handleP = its.map(i => (i.getAsFileSystemHandle ? i.getAsFileSystemHandle().catch(() => null) : Promise.resolve(null)));
+  const entries2 = its.map(i => (i.webkitGetAsEntry ? i.webkitGetAsEntry() : null)).filter(Boolean);
+  const plain = [...(dt && dt.files ? dt.files : [])];
+  $('results').innerHTML = item('ok', 'Reading files&hellip;', 'One moment.'); $('out').innerHTML = ''; $('actions').style.display = 'none';
+  try {
+    let out = [], failed = [];
+    const handles = (await Promise.all(handleP)).filter(Boolean);
+    if (handles.length) for (const h of handles) await walkHandle(h, '', out, failed);
+    if (!out.length && entries2.length) { out = []; failed = []; for (const e of entries2) await walkEntry(e, '', out, failed); }
+    if (!out.length) for (const f of plain) out.push(fromFile(f, f.name));
+    if (!out.length) { $('results').innerHTML = item('warn', 'Your browser did not hand over the folder', 'Dropping a folder did not work in this browser. Please click the box (or "Choose individual files") and select the folder instead.'); return; }
+    await scan(out, failed);
+  } catch (err) {
+    $('results').innerHTML = item('warn', 'Could not read the dropped folder', 'Please click the box and choose the folder instead. (' + String(err && err.message || err) + ')');
+  }
+}
+// stop the browser from opening a file that is dropped next to the box
+['dragover', 'drop'].forEach(t => window.addEventListener(t, e => e.preventDefault()));
+const fromInput = list => [...list].map(f => fromFile(f, f.webkitRelativePath || f.name));
+
+
+// ---------- detection ----------
+const base = p => p.slice(p.lastIndexOf('/') + 1);
+const dirOf = p => p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '';
+const lc = s => s.toLowerCase();
+function item(cls, title, text) { return `<div class="item ${cls}"><h3>${title}</h3><p>${text}</p></div>`; }
+
+async function slaveInfo(list, dir) {
+  const cand = list.filter(e => lc(e.path).endsWith('.slave') && dirOf(e.path) === dir && e.size < 100000);
+  for (const e of cand) {
+    const t = new TextDecoder('latin1').decode(await e.read());
+    const m = t.match(/Version\s+(\d+)\.(\d+)[^\x00]{0,25}/);
+    return { name: base(e.path), text: m ? m[0].replace(/[^\x20-\x7e]+/g, ' ').trim() : '' };
+  }
+  return null;
+}
+
+async function scan(list, failed) {
+  entries = list; skipped = failed || []; matches = []; $('out').innerHTML = '';
+  const res = $('results'); res.innerHTML = '';
+  if (!list.length) { res.innerHTML = item('bad', 'Nothing to read', 'No files were received. Try dropping the folder again, or use "click to choose a folder".'); $('actions').style.display = 'none'; return; }
+  const cands = list.filter(e => lc(base(e.path)) === 'disk.1' && e.size === 901120);
+  for (const e of cands) {
+    const bytes = await e.read();
+    const sha = CE50.sha256(bytes);
+    const dir = dirOf(e.path);
+    matches.push({ e, sha, dir, status: sha === CE.origSha ? 'ok' : sha === CE.outSha ? 'patched' : 'other', sl: await slaveInfo(list, dir) });
+  }
+  render();
+}
+
+function render() {
+  const res = $('results'); let html = ''; let usable = 0;
+  if (!matches.length) html = item('bad', 'Game file not found', 'I could not find <code>Disk.1</code> (an 880&nbsp;KB disk image) in what you dropped. Drop the whole WHDLoad game folder (the one that contains <code>ChaosEngine.slave</code>).');
+  for (const m of matches) {
+    const where = `<code>${m.e.path}</code>`, sl = m.sl ? `${m.sl.name}${m.sl.text ? ' (' + m.sl.text + ')' : ''}` : 'slave file not found next to it';
+    if (m.status === 'ok') { html += item('ok', CE.name + ' &mdash; ready to patch', `${where}<br>Slave: ${sl}.`); usable++; m.usable = true; }
+    else if (m.status === 'patched') html += item('warn', 'Already patched', `${where}<br>This <code>Disk.1</code> already contains the 50&nbsp;fps patch. Use your original game folder.`);
+    else html += item('bad', 'Unsupported version', `${where}<br>This <code>Disk.1</code> is not the one I know (fingerprint <code>${m.sha.slice(0, 16)}</code>). Only the ECS game from the WHDLoad install with slave 2.1 is supported right now.`);
+  }
+  if (skipped.length) html += item('warn', skipped.length + ' item' + (skipped.length > 1 ? 's' : '') + ' could not be read', 'Your browser could not read: <code>' + skipped.slice(0, 6).map(s => s.replace(/</g, '&lt;')).join('</code>, <code>') + (skipped.length > 6 ? '</code> &hellip;' : '</code>') + '. They will be missing from the complete ZIP. If any of them belongs to the game, click the box and choose the folder instead of dropping it.');
+  res.innerHTML = html;
+  $('actions').style.display = usable ? 'flex' : 'none';
+}
+
+const fmtMB = n => (n / 1048576).toFixed(1) + ' MB';
+async function make() {
+  const out = $('out'), btn = $('make'); btn.disabled = true;
+  const m = matches.find(x => x.usable); if (!m) return;
+  out.innerHTML = item('ok', 'Patching&hellip;', '<span id="prog">Unpacking the game program&hellip;</span>');
+  let patched;
+  try {
+    patched = await CE50.patchDisk(await m.e.read(), CE, f => { const el = $('prog'); if (el) el.textContent = 'Packing the patched game program&hellip; '.replace('&hellip;', '...') + Math.round(f * 100) + '%'; });
+  } catch (err) { out.innerHTML = item('bad', 'Could not patch', String(err.message || err)); btn.disabled = false; return; }
+  const root = dirOf(m.dir), top = root ? root.split('/').pop() : (m.dir ? m.dir.split('/').pop() : 'ChaosEngine');
+  const full = []; let total = 0;
+  const prefix = m.dir ? m.dir + '/' : '';
+  for (const e of entries) {
+    if (m.dir && !e.path.startsWith(prefix)) continue;
+    const rel = m.dir ? e.path.slice(prefix.length) : e.path;
+    const data = e === m.e ? patched : await e.read();
+    full.push({ path: top + '/' + rel, data }); total += data.length;
+  }
+  lastFull = full;
+  const readme = new TextEncoder().encode(['The Chaos Engine 50 fps patch', '=============================', 'This ZIP contains your complete game folder with the 50 fps patch already applied (only Disk.1 changed).', 'Copy the game folder to your Amiga (replace the old one; keep a backup first).', 'Needs at least 2 MB chip RAM. In game, F9 switches the smoothing on and off (on by default).', ''].join('\r\n'));
+  const blob = CE50.makeZip([...full, { path: 'README_50fps.txt', data: readme }]);
+  const u = URL.createObjectURL(blob), uD = URL.createObjectURL(new Blob([patched]));
+  out.innerHTML = `<div class="item ok"><h3>Done &mdash; your complete game folder, patched</h3>
+    <p>${full.length} files (${fmtMB(total)}) in a ZIP. Unpack it and copy the game folder to your Amiga, replacing the old one. Keep a backup of the original first.</p>
+    <div class="row"><a class="btn" style="text-decoration:none" href="${u}" download="${top}_50fps.zip">Download complete game folder (ZIP)</a></div>
+    <details><summary>Other downloads</summary><div class="row"><a class="btn ghost" style="text-decoration:none" href="${uD}" download="Disk.1">Patched Disk.1 only</a></div></details>
+    <p style="margin-top:10px">In game: <kbd>F9</kbd> turns the smoothing on/off.</p></div>`;
+  btn.disabled = false;
+}
+
+// ---------- UI wiring ----------
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('over')));
+drop.addEventListener('drop', onDrop);
+drop.addEventListener('click', () => $('pickDir').click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') $('pickDir').click(); });
+$('pickDir').addEventListener('change', e => scan(fromInput(e.target.files)));
+$('pickFiles').addEventListener('click', () => $('pickFilesInput').click());
+$('pickFilesInput').addEventListener('change', e => scan(fromInput(e.target.files)));
+$('make').addEventListener('click', make);
+window.__ce50 = { scan, make, getFull: () => lastFull, mkEntry: (path, bytes) => ({ path, size: bytes.length, read: async () => bytes }) };
+</script>
+</body>
+</html>
