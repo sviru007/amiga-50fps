@@ -227,6 +227,7 @@ const CF50 = (() => {
       const ch = new DataView(new ArrayBuffer(46));
       ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
       ch.setUint16(12, tm, true); ch.setUint16(14, dt, true); ch.setUint32(16, crc, true); ch.setUint32(20, n, true); ch.setUint32(24, n, true); ch.setUint16(28, name.length, true);
+      if (f.path.endsWith('/')) ch.setUint32(38, 0x10, true);   // folder entry
       ch.setUint32(42, off, true);
       central.push(new Uint8Array(ch.buffer), name);
       off += 30 + name.length + n;
@@ -414,6 +415,15 @@ async function make() {
       full.push({ path: zp, data }); total += data.length;
     }
   }
+  // the games write their saves to <data>/Save; browsers do not hand over empty folders, so add it
+  for (const m of matches) {
+    if (!m.usable) continue;
+    const root = dirOf(m.dir), top = (root ? root.split('/').pop() : 'CannonFodder_game');
+    if (!changed.some(c => c.path === m.e.path)) continue;
+    const rel = root ? m.dir.slice(root.length + 1) : m.dir;
+    const save = top + '/' + (rel ? rel + '/' : '') + 'Save/';
+    if (!full.some(f => lc(f.path).startsWith(lc(save)))) full.push({ path: save, data: new Uint8Array(0) });
+  }
   lastFull = full;
   const topNames = roots.map(r => (r ? r.split('/').pop() : 'CannonFodder_game'));
   const fullName = (topNames.length === 1 ? topNames[0] : 'CannonFodder_50fps') + '_50fps.zip';
@@ -429,7 +439,7 @@ async function make() {
   const uF = URL.createObjectURL(fullBlob), uC = URL.createObjectURL(changedBlob);
   let html = msgs.join('');
   html += `<div class="item ok"><h3>Done &mdash; your complete game folder, patched</h3>
-    <p>${full.length} files (${fmtMB(total)}) in a ZIP. Unpack it and copy the game folder to your Amiga, replacing the old one. Keep a backup of the original first.</p>
+    <p>${full.filter(f => !f.path.endsWith('/')).length} files (${fmtMB(total)}) in a ZIP. Unpack it and copy the game folder to your Amiga, replacing the old one. Keep a backup of the original first.</p>
     <div class="row"><a class="btn" style="text-decoration:none" href="${uF}" download="${fullName}">Download complete game folder (ZIP)</a></div>
     <details><summary>Other downloads</summary>
       <p>Only the ${changed.length} changed file${changed.length > 1 ? 's' : ''}, to unpack over an existing folder:</p>
