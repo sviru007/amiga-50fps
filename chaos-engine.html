@@ -36,7 +36,7 @@
 <body>
 <main>
   <h1>The Chaos Engine 50&nbsp;fps patcher</h1>
-  <p class="sub">Smooth, interpolated 50&nbsp;fps motion for the Amiga version of The Chaos Engine (WHDLoad, <b>ECS and AGA</b>). Game speed and logic stay the same. In game, press <kbd>F9</kbd> to switch the effect on and off (on by default). The ECS version also has a cheat key: <kbd>F8</kbd> finishes the current level.</p>
+  <p class="sub">Smooth, interpolated 50&nbsp;fps motion for the Amiga version of The Chaos Engine (WHDLoad, <b>ECS and AGA</b>). Game speed and logic stay the same. In game, press <kbd>F9</kbd> to switch the effect on and off (on by default). The ECS version also has <b>two-button controls</b> (button 1 shoots, button 2 uses the special; hold button 2 for about a second to switch specials) and a cheat key: <kbd>F8</kbd> finishes the current level.</p>
 
   <div class="card">
     <b>How it works</b>
@@ -77,7 +77,7 @@
   </details>
   <details class="card">
     <summary>What exactly does it change?</summary>
-    <p>Only <code>Disk.1</code> differs from your original (the packed game program inside it is unpacked, extended and packed again). For the ECS game the slave is also changed, so that it reserves 4&nbsp;KB more expansion memory; <code>Disk.2</code> and all other files are copied unchanged. The patch renders one extra frame between two game steps and moves the camera, sprites and objects to in-between positions. It needs <b>2&nbsp;MB chip RAM and a 68020 or faster CPU</b> (a stock A1200 is fine; an expanded A500+/A600 with 2&nbsp;MB chip and an accelerator should work too, but has not been tested on real hardware yet &mdash; reports welcome): a small helper is copied into high chip RAM at start, and the extra frame needs the extra CPU speed. On a plain 68000 the game may slow down. Press <kbd>F9</kbd> to turn the effect off any time.</p>
+    <p>Only <code>Disk.1</code> differs from your original (the packed game program inside it is unpacked, extended and packed again). For the ECS game the slave is also changed: it reserves 4&nbsp;KB more expansion memory, and the second joystick button no longer acts as the space bar; <code>Disk.2</code> and all other files are copied unchanged. The patch renders one extra frame between two game steps and moves the camera, sprites and objects to in-between positions. It needs <b>2&nbsp;MB chip RAM and a 68020 or faster CPU</b> (a stock A1200 is fine; an expanded A500+/A600 with 2&nbsp;MB chip and an accelerator should work too, but has not been tested on real hardware yet &mdash; reports welcome): a small helper is copied into high chip RAM at start, and the extra frame needs the extra CPU speed. On a plain 68000 the game may slow down. Press <kbd>F9</kbd> to turn the effect off any time.</p>
     <p>This is experimental. It was tested in an emulator (A1200, 4&nbsp;MB fast) through the first levels; other levels and real hardware are still to be tested.</p>
   </details>
 
@@ -476,7 +476,7 @@ if (typeof module !== 'undefined') module.exports = CE50;
 
 </script>
 <script>
-const DATA = {"ce":{"name":"The Chaos Engine (ECS)","L":460324,"ulen":467768,"site":1470,"siteOrig":9788,"hk":503552,"newL":504112,"hunkBytes":513604,"boot":"WY9I5+DwQfr/+JH8AAevACQIxHzwANS8AAfwAC9CABwkQkP6ADgwPAB0JNlRyP/8JEIgCNGqAQTRqgEK0aoBENGqARbRqgFgIUIFwCZ4AgBOqwAgTN8PB051TnFI5//+SfoBwBAtB/ywLAACZxwZQAACsDwAV2YGYQABRmAMsDwAWGYGRlRCbAAESlRnCht8AAIJq2AAASAbfAABCatKbAAEZgphAAFSOXwAAQAEMC0J9DlAAAo0AJRsAAY2AmoCREO2fAAgbgjiQpBCO0AJ9DAtCfY5QAAMNACUbAAINgJqAkRDtnwAIG4I4kKQQjtACfZN7T3oQ/oDZEX6BPB+YzAWMi4AAjTANMEILgAHAGxnMDQAlFE2AmoCREO2fAAgbiA4AZhpAAI2BGoCREO2fAAgbg7iQuJEkEKSRDyAPUEAAliJTe4AdlHP/7ZB7Rw0Q/oGKjA8AIsi2FHI//xOuQAAJjxOuQABpkROuQAAxc5OuQAAQjhJ+gCqQfoGAEPtHDQwPACLIthRyP/8O2wACgn0O2wADAn2Te096EX6BE5+YzyaPVoAAk3uAHZRz//0U20JumFCTN9//075AAAmPEptDPBqIEotDLlmGkJtDPBCbQzyQe1HIGEOQe1HlmEIG3wAAQy5TnUIqAAHAGxnBgjoAAQAbE51SfoAKDltCfQABjltCfYACE3tPehD+gJOfmMy1jLuAAJN7gB2Uc//9E51AAAAAAAAAAAAAAAAAAA=","origSha":"219ff0065be8faf14e24586f63c033ba9a47571f724f884a22331f87ee2b30f4","outSha":"d5f5c5a6ed4af0a5e3f20199a1fa73e74f0eb0bf122fa1bfe17067cb4683ada9","kind":"ecs","buggySha":"2803cd255d2f9ec35a267328dca017f2c14db00a5522bdf88891e2f246266fbf","prevSha":"e9b6247d548dcf445530826ae76fd448f1e828dec4987bae74e46660e56a6ec8"},"aga":{"kind":"aga","name":"The Chaos Engine (AGA)","boot":"QqdI54DgQfr/+JH8AAhvEEP6ACpF+QAeAAAwPABjJNlRyP/8Q+gFoiK8AB4AAEPoADgvSQAQTN8HAU51SOf//kn6AXwQLQgOsCwAAmcQGUAAArA8AFhmBkZUQmwABEpUZwobfAACCpVgAAEgG3wAAQqVSmwABGYKYQABGjl8AAEABDAtCt45QAAKNACUbAAGNgJqAkRDtnwAIG4I4kKQQjtACt4wLQrgOUAADDQAlGwACDYCagJEQ7Z8ACBuCOJCkEI7QArgTe0/OEP6A3BF+gT8fmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHdRz/+2Qe0dNEP6BjYwPACLIthRyP/8TrkAADr0TrkAAbYgTrkAANUCTrkAAFRkSfoAckH6BgxD7R00MDwAiyLYUcj//DtsAAoK3jtsAAwK4E3tPzhF+gRafmM8mj1aAAJN7gB3Uc//9FNtCqRhCkzff/9O+QAAOvRJ+gAoOW0K3gAGOW0K4AAITe0/OEP6ApJ+YzLWMu4AAk3uAHdRz//0TnUAAAAAAAAAAAAAAAAAAA==","rncOff":2164,"baseLen":552720,"bootLen":460,"site":1440,"siteOrig":10368,"room":84992,"origSha":"0c42ad540f7cfb6e3aa4a2b034182fd3a5987e0316ba2fa478586adfb8bca6f5","outSha":"d874b95978362145d2ebbcd03fe65d3120d4012347d22b2307af097392d3a1de"}};
+const DATA = {"ce":{"name":"The Chaos Engine (ECS)","L":460324,"ulen":467768,"site":1470,"siteOrig":9788,"hk":503552,"newL":504540,"hunkBytes":514032,"boot":"WY9I5+DwQfr/+JH8AAevACQIxHzwANS8AAfwAC9CABwkQkP6AJAwPADJJNlRyP/8JEIgCNGqARTRqgEa0aoBINGqASbRqgFw0aoCztGqAubRqgLy0aoC+NGqAwzRqgMSIUIFwCACWIAxfE75BBwhQAQeWIAxvE75AXAAAUkOIYABcAABSRAxvE5xAXAAAUkUWIAxvE75AXAAAUmSIYABcAABSZQmeAIATqsAIEzfDwdOdU5xYAAADmAAAdBgAALIYAAC7kjn//5J+gMAEC0H/LAsAAJnHBlAAAKwPABXZgZhAAFGYAywPABYZgZGVEJsAARKVGcKG3wAAgmrYAABIBt8AAEJq0psAARmCmEAAVI5fAABAAQwLQn0OUAADjQAlGwACjYCagJEQ7Z8ACBuCOJCkEI7QAn0MC0J9jlAABA0AJRsAAw2AmoCREO2fAAgbgjiQpBCO0AJ9k3tPehD+gNURfoE4H5jMBYyLgACNMA0wQguAAcAbGcwNACUUTYCagJEQ7Z8ACBuIDgBmGkAAjYEagJEQ7Z8ACBuDuJC4kSQQpJEPIA9QQACWIlN7gB2Uc//tkHtHDRD+gYaMDwAiyLYUcj//E65AAAmPE65AAGmRE65AADFzk65AABCOEn6AepB+gXwQ+0cNDA8AIsi2FHI//w7bAAOCfQ7bAAQCfZN7T3oRfoEPn5jPJo9WgACTe4AdlHP//RTbQm6YUJM33//TvkAACY8Sm0M8GogSi0MuWYaQm0M8EJtDPJB7UcgYQ5B7UeWYQgbfAABDLlOdQioAAcAbGcGCOgABABsTnVJ+gFoOW0J9AAKOW0J9gAMTe096EP6Aj5+YzLWMu4AAk3uAHZRz//0TnUbQQf6SOeQCEn6ATY2OQDf8BYIAwAOZkJQ7AAJDCwAGQAIYk5SLAAIDCwAGQAIZkJSLAAIIC0MYGc4IC0MYOGYK0AMYMC8DwAAAGfu4Zg7QBAeAC0ACEdpYBgQLAAIQiwACEoAZwywPAAZZAYI7QAEB/pKLAAJZwYI7QAFB/oIAwAKZkJQ7AAHDCwAGQAGYk5SLAAGDCwAGQAGZkJSLAAGIC0MZGc4IC0MZOGYK0AMZMC8DwAAAGfu4Zg7QBBGAC0ACEffYBgQLAAGQiwABkoAZwywPAAZZAYI7QAEB/lKLAAHZwYI7QAFB/kz/P8AAN/wNEzfEAlO+QAABQ4IAAAEZxJKLgBYZwwI7gACAEVO+QABSd4IAAAHZwZO+QABSRZO+QABSd4ILgAFAD9mDAjuAAIARU75AAFJmE75AAFJ2gAAAAAAAAAAAAAAAAAAAAAAAA==","origSha":"219ff0065be8faf14e24586f63c033ba9a47571f724f884a22331f87ee2b30f4","outSha":"c0039b4206d2da62e96157db3065f22480457936361a8c7092de1bf2179dcb77","kind":"ecs","buggySha":"2803cd255d2f9ec35a267328dca017f2c14db00a5522bdf88891e2f246266fbf","prev":["e9b6247d548dcf445530826ae76fd448f1e828dec4987bae74e46660e56a6ec8","d5f5c5a6ed4af0a5e3f20199a1fa73e74f0eb0bf122fa1bfe17067cb4683ada9"]},"aga":{"kind":"aga","name":"The Chaos Engine (AGA)","boot":"QqdI54DgQfr/+JH8AAhvEEP6ACpF+QAeAAAwPABjJNlRyP/8Q+gFoiK8AB4AAEPoADgvSQAQTN8HAU51SOf//kn6AXwQLQgOsCwAAmcQGUAAArA8AFhmBkZUQmwABEpUZwobfAACCpVgAAEgG3wAAQqVSmwABGYKYQABGjl8AAEABDAtCt45QAAKNACUbAAGNgJqAkRDtnwAIG4I4kKQQjtACt4wLQrgOUAADDQAlGwACDYCagJEQ7Z8ACBuCOJCkEI7QArgTe0/OEP6A3BF+gT8fmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHdRz/+2Qe0dNEP6BjYwPACLIthRyP/8TrkAADr0TrkAAbYgTrkAANUCTrkAAFRkSfoAckH6BgxD7R00MDwAiyLYUcj//DtsAAoK3jtsAAwK4E3tPzhF+gRafmM8mj1aAAJN7gB3Uc//9FNtCqRhCkzff/9O+QAAOvRJ+gAoOW0K3gAGOW0K4AAITe0/OEP6ApJ+YzLWMu4AAk3uAHdRz//0TnUAAAAAAAAAAAAAAAAAAA==","rncOff":2164,"baseLen":552720,"bootLen":460,"site":1440,"siteOrig":10368,"room":84992,"origSha":"0c42ad540f7cfb6e3aa4a2b034182fd3a5987e0316ba2fa478586adfb8bca6f5","outSha":"d874b95978362145d2ebbcd03fe65d3120d4012347d22b2307af097392d3a1de"}};
 const VARIANTS = [DATA.ce, DATA.aga];
 const $ = id => document.getElementById(id);
 let entries = [], matches = [], skipped = [];
@@ -561,7 +561,7 @@ async function scan(list, failed) {
     const bytes = await e.read();
     const sha = CE50.sha256(bytes);
     const dir = dirOf(e.path);
-    const v = VARIANTS.find(x => sha === x.origSha || sha === x.outSha || sha === x.buggySha || sha === x.prevSha);
+    const v = VARIANTS.find(x => sha === x.origSha || sha === x.outSha || sha === x.buggySha || (x.prev || []).includes(sha));
     matches.push({ e, sha, dir, v, status: !v ? 'other' : sha === v.origSha ? 'ok' : 'patched', sl: await slaveInfo(list, dir) });
   }
   render();
@@ -591,6 +591,9 @@ function patchSlave(bytes) {
   const exp = dv.getUint32(off);
   if (exp !== 0x7F000 && exp !== 0x80000) return null;
   dv.setUint32(off, 0x80000);
+  // the slave types a space on joystick button 2 (move.b #$20,(a5,d2.w)); the patch handles that button itself
+  for (let i = 0; i + 6 <= d.length; i += 2)
+    if (dv.getUint32(i) === 0x1BBC0020 && dv.getUint16(i + 4) === 0x2000) d[i + 3] = 0;
   return d;
 }
 
@@ -621,7 +624,7 @@ async function make() {
     full.push({ path: top + '/' + rel, data }); total += data.length;
   }
   lastFull = full;
-  const readme = new TextEncoder().encode(['The Chaos Engine 50 fps patch', '=============================', 'This ZIP contains your complete game folder with the 50 fps patch already applied (Disk.1' + (slaves.size ? ' and the slave' : ' only') + ' changed).', 'Copy the game folder to your Amiga (replace the old one; keep a backup first).', 'Needs 2 MB chip RAM (a stock A1200 is fine). In game, F9 switches the smoothing on and off (on by default).' + (m.v.kind === 'aga' ? '' : ' F8 finishes the current level.') + '', ''].join('\r\n'));
+  const readme = new TextEncoder().encode(['The Chaos Engine 50 fps patch', '=============================', 'This ZIP contains your complete game folder with the 50 fps patch already applied (Disk.1' + (slaves.size ? ' and the slave' : ' only') + ' changed).', 'Copy the game folder to your Amiga (replace the old one; keep a backup first).', 'Needs 2 MB chip RAM (a stock A1200 is fine). In game, F9 switches the smoothing on and off (on by default).' + (m.v.kind === 'aga' ? '' : ' F8 finishes the current level.\r\nTwo buttons: button 1 shoots, button 2 uses the special, hold button 2 for about 1 second to switch specials.') + '', ''].join('\r\n'));
   const blob = CE50.makeZip([...full, { path: 'README_50fps.txt', data: readme }]);
   const changed = [{ path: top + '/' + base(m.e.path), data: patched }, ...[...slaves].map(([e, data]) => ({ path: top + '/' + base(e.path), data }))];
   const u = URL.createObjectURL(blob), uD = URL.createObjectURL(CE50.makeZip(changed));
@@ -629,7 +632,7 @@ async function make() {
     <p>${full.length} files (${fmtMB(total)}) in a ZIP. Unpack it and copy the game folder to your Amiga, replacing the old one. Keep a backup of the original first.</p>
     <div class="row"><a class="btn" style="text-decoration:none" href="${u}" download="${top}_50fps.zip">Download complete game folder (ZIP)</a></div>
     <details><summary>Other downloads</summary><div class="row"><a class="btn ghost" style="text-decoration:none" href="${uD}" download="ChaosEngine_50fps_changed_files.zip">Changed files only (ZIP)</a></div></details>
-    <p style="margin-top:10px">In game: <kbd>F9</kbd> turns the smoothing on/off.${m.v.kind === 'aga' ? '' : ' <kbd>F8</kbd> finishes the current level (cheat key).'}</p></div>`;
+    <p style="margin-top:10px">In game: <kbd>F9</kbd> turns the smoothing on/off.${m.v.kind === 'aga' ? '' : ' <kbd>F8</kbd> finishes the current level (cheat key). Joystick button 1 shoots; button 2 uses the special, hold it for about a second to switch specials.'}</p></div>`;
   btn.disabled = false;
 }
 
