@@ -77,7 +77,7 @@
   </details>
   <details class="card">
     <summary>What exactly does it change?</summary>
-    <p>Only <code>Disk.1</code> differs from your original (the packed game program inside it is unpacked, extended and packed again). The slave, <code>Disk.2</code> and all other files are copied unchanged. The patch renders one extra frame between two game steps and moves the camera, sprites and objects to in-between positions. It needs <b>2&nbsp;MB chip RAM and a 68020 or faster CPU</b> (a stock A1200 is fine; an expanded A500+/A600 with 2&nbsp;MB chip and an accelerator should work too, but has not been tested on real hardware yet &mdash; reports welcome): a small helper is copied into high chip RAM at start, and the extra frame needs the extra CPU speed. On a plain 68000 the game may slow down. Press <kbd>F9</kbd> to turn the effect off any time.</p>
+    <p>Only <code>Disk.1</code> differs from your original (the packed game program inside it is unpacked, extended and packed again). For the ECS game the slave is also changed, so that it reserves 4&nbsp;KB more expansion memory; <code>Disk.2</code> and all other files are copied unchanged. The patch renders one extra frame between two game steps and moves the camera, sprites and objects to in-between positions. It needs <b>2&nbsp;MB chip RAM and a 68020 or faster CPU</b> (a stock A1200 is fine; an expanded A500+/A600 with 2&nbsp;MB chip and an accelerator should work too, but has not been tested on real hardware yet &mdash; reports welcome): a small helper is copied into high chip RAM at start, and the extra frame needs the extra CPU speed. On a plain 68000 the game may slow down. Press <kbd>F9</kbd> to turn the effect off any time.</p>
     <p>This is experimental. It was tested in an emulator (A1200, 4&nbsp;MB fast) through the first levels; other levels and real hardware are still to be tested.</p>
   </details>
 
@@ -476,7 +476,7 @@ if (typeof module !== 'undefined') module.exports = CE50;
 
 </script>
 <script>
-const DATA = {"ce":{"name":"The Chaos Engine (ECS)","L":460324,"ulen":467768,"site":1470,"siteOrig":9788,"hk":503552,"newL":504036,"hunkBytes":513528,"boot":"SOeA4EH6//qR/AAHrwBD+gBERfkAHgAAMDwAYyTZUcj//EX5AB4AACAI0aoA+NGqAP7RqgEE0aoBCtGqAVRD6AXAIrwAHgAATN8HAU75AB4AAE5xSOf//kn6AXwQLQf8sCwAAmcQGUAAArA8AFhmBkZUQmwABEpUZwobfAACCatgAAEgG3wAAQmrSmwABGYKYQABGjl8AAEABDAtCfQ5QAAKNACUbAAGNgJqAkRDtnwAIG4I4kKQQjtACfQwLQn2OUAADDQAlGwACDYCagJEQ7Z8ACBuCOJCkEI7QAn2Te096EP6A3BF+gT8fmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHZRz/+2Qe0cNEP6BjYwPACLIthRyP/8TrkAACY8TrkAAaZETrkAAMXOTrkAAEI4SfoAckH6BgxD7Rw0MDwAiyLYUcj//DtsAAoJ9DtsAAwJ9k3tPehF+gRafmM8mj1aAAJN7gB2Uc//9FNtCbphCkzff/9O+QAAJjxJ+gAoOW0J9AAGOW0J9gAITe096EP6ApJ+YzLWMu4AAk3uAHZRz//0TnUAAAAAAAAAAAAAAAAAAA==","origSha":"219ff0065be8faf14e24586f63c033ba9a47571f724f884a22331f87ee2b30f4","outSha":"2803cd255d2f9ec35a267328dca017f2c14db00a5522bdf88891e2f246266fbf","kind":"ecs"},"aga":{"kind":"aga","name":"The Chaos Engine (AGA)","boot":"QqdI54DgQfr/+JH8AAhvEEP6ACpF+QAeAAAwPABjJNlRyP/8Q+gFoiK8AB4AAEPoADgvSQAQTN8HAU51SOf//kn6AXwQLQgOsCwAAmcQGUAAArA8AFhmBkZUQmwABEpUZwobfAACCpVgAAEgG3wAAQqVSmwABGYKYQABGjl8AAEABDAtCt45QAAKNACUbAAGNgJqAkRDtnwAIG4I4kKQQjtACt4wLQrgOUAADDQAlGwACDYCagJEQ7Z8ACBuCOJCkEI7QArgTe0/OEP6A3BF+gT8fmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHdRz/+2Qe0dNEP6BjYwPACLIthRyP/8TrkAADr0TrkAAbYgTrkAANUCTrkAAFRkSfoAckH6BgxD7R00MDwAiyLYUcj//DtsAAoK3jtsAAwK4E3tPzhF+gRafmM8mj1aAAJN7gB3Uc//9FNtCqRhCkzff/9O+QAAOvRJ+gAoOW0K3gAGOW0K4AAITe0/OEP6ApJ+YzLWMu4AAk3uAHdRz//0TnUAAAAAAAAAAAAAAAAAAA==","rncOff":2164,"baseLen":552720,"bootLen":460,"site":1440,"siteOrig":10368,"room":84992,"origSha":"0c42ad540f7cfb6e3aa4a2b034182fd3a5987e0316ba2fa478586adfb8bca6f5","outSha":"d874b95978362145d2ebbcd03fe65d3120d4012347d22b2307af097392d3a1de"}};
+const DATA = {"ce":{"name":"The Chaos Engine (ECS)","L":460324,"ulen":467768,"site":1470,"siteOrig":9788,"hk":503552,"newL":504044,"hunkBytes":513536,"boot":"WY9I5+DwQfr/+JH8AAevACQIxHzwANS8AAfwAC9CABwkQkP6ADgwPABjJNlRyP/8JEIgCNGqAPjRqgD+0aoBBNGqAQrRqgFUIUIFwCZ4AgBOqwAgTN8PB051TnFI5//+SfoBfBAtB/ywLAACZxAZQAACsDwAWGYGRlRCbAAESlRnCht8AAIJq2AAASAbfAABCatKbAAEZgphAAEaOXwAAQAEMC0J9DlAAAo0AJRsAAY2AmoCREO2fAAgbgjiQpBCO0AJ9DAtCfY5QAAMNACUbAAINgJqAkRDtnwAIG4I4kKQQjtACfZN7T3oQ/oDcEX6BPx+YzAWMi4AAjTANMEILgAHAGxnMDQAlFE2AmoCREO2fAAgbiA4AZhpAAI2BGoCREO2fAAgbg7iQuJEkEKSRDyAPUEAAliJTe4AdlHP/7ZB7Rw0Q/oGNjA8AIsi2FHI//xOuQAAJjxOuQABpkROuQAAxc5OuQAAQjhJ+gByQfoGDEPtHDQwPACLIthRyP/8O2wACgn0O2wADAn2Te096EX6BFp+YzyaPVoAAk3uAHZRz//0U20JumEKTN9//075AAAmPEn6ACg5bQn0AAY5bQn2AAhN7T3oQ/oCkn5jMtYy7gACTe4AdlHP//ROdQAAAAAAAAAAAAAAAAAA","origSha":"219ff0065be8faf14e24586f63c033ba9a47571f724f884a22331f87ee2b30f4","outSha":"e9b6247d548dcf445530826ae76fd448f1e828dec4987bae74e46660e56a6ec8","kind":"ecs","buggySha":"2803cd255d2f9ec35a267328dca017f2c14db00a5522bdf88891e2f246266fbf"},"aga":{"kind":"aga","name":"The Chaos Engine (AGA)","boot":"QqdI54DgQfr/+JH8AAhvEEP6ACpF+QAeAAAwPABjJNlRyP/8Q+gFoiK8AB4AAEPoADgvSQAQTN8HAU51SOf//kn6AXwQLQgOsCwAAmcQGUAAArA8AFhmBkZUQmwABEpUZwobfAACCpVgAAEgG3wAAQqVSmwABGYKYQABGjl8AAEABDAtCt45QAAKNACUbAAGNgJqAkRDtnwAIG4I4kKQQjtACt4wLQrgOUAADDQAlGwACDYCagJEQ7Z8ACBuCOJCkEI7QArgTe0/OEP6A3BF+gT8fmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHdRz/+2Qe0dNEP6BjYwPACLIthRyP/8TrkAADr0TrkAAbYgTrkAANUCTrkAAFRkSfoAckH6BgxD7R00MDwAiyLYUcj//DtsAAoK3jtsAAwK4E3tPzhF+gRafmM8mj1aAAJN7gB3Uc//9FNtCqRhCkzff/9O+QAAOvRJ+gAoOW0K3gAGOW0K4AAITe0/OEP6ApJ+YzLWMu4AAk3uAHdRz//0TnUAAAAAAAAAAAAAAAAAAA==","rncOff":2164,"baseLen":552720,"bootLen":460,"site":1440,"siteOrig":10368,"room":84992,"origSha":"0c42ad540f7cfb6e3aa4a2b034182fd3a5987e0316ba2fa478586adfb8bca6f5","outSha":"d874b95978362145d2ebbcd03fe65d3120d4012347d22b2307af097392d3a1de"}};
 const VARIANTS = [DATA.ce, DATA.aga];
 const $ = id => document.getElementById(id);
 let entries = [], matches = [], skipped = [];
@@ -561,7 +561,7 @@ async function scan(list, failed) {
     const bytes = await e.read();
     const sha = CE50.sha256(bytes);
     const dir = dirOf(e.path);
-    const v = VARIANTS.find(x => sha === x.origSha || sha === x.outSha);
+    const v = VARIANTS.find(x => sha === x.origSha || sha === x.outSha || sha === x.buggySha);
     matches.push({ e, sha, dir, v, status: !v ? 'other' : sha === v.origSha ? 'ok' : 'patched', sl: await slaveInfo(list, dir) });
   }
   render();
@@ -573,6 +573,7 @@ function render() {
   for (const m of matches) {
     const where = `<code>${m.e.path}</code>`, sl = m.sl ? `${m.sl.name}${m.sl.text ? ' (' + m.sl.text + ')' : ''}` : 'slave file not found next to it';
     if (m.status === 'ok') { html += item('ok', m.v.name + ' &mdash; ready to patch', `${where}<br>Slave: ${sl}.`); usable++; m.usable = true; }
+    else if (m.sha === m.v.buggySha) html += item('bad', 'Patched with the old, faulty version', `${where}<br>This <code>Disk.1</code> was made by an earlier version of this page that could crash with an Access Fault. Use your original game folder and patch it again.`);
     else if (m.status === 'patched') html += item('warn', 'Already patched', `${where}<br>This <code>Disk.1</code> already contains the 50&nbsp;fps patch. Use your original game folder.`);
     else html += item('bad', 'Unsupported version', `${where}<br>This <code>Disk.1</code> is not the one I know (fingerprint <code>${m.sha.slice(0, 16)}</code>). Supported: the ECS game or the AGA game (RawDIC images) from the WHDLoad install with slave 2.1.`);
   }
@@ -582,6 +583,17 @@ function render() {
 }
 
 const fmtMB = n => (n / 1048576).toFixed(1) + ' MB';
+// ECS only: the hook lives just above the game's own 508K of expansion memory, so the slave must reserve it
+function patchSlave(bytes) {
+  const at = new TextDecoder('latin1').decode(bytes).indexOf('WHDLOADS');
+  if (at < 0) return null;
+  const d = Uint8Array.from(bytes), dv = new DataView(d.buffer), off = at + 8 + 0x14;
+  const exp = dv.getUint32(off);
+  if (exp !== 0x7F000 && exp !== 0x80000) return null;
+  dv.setUint32(off, 0x80000);
+  return d;
+}
+
 async function make() {
   const out = $('out'), btn = $('make'); btn.disabled = true;
   const m = matches.find(x => x.usable); if (!m) return;
@@ -590,23 +602,33 @@ async function make() {
   try {
     patched = await (m.v.kind === 'aga' ? CE50.patchDiskAga : CE50.patchDisk)(await m.e.read(), m.v, f => { const el = $('prog'); if (el) el.textContent = 'Packing the patched game program&hellip; '.replace('&hellip;', '...') + Math.round(f * 100) + '%'; });
   } catch (err) { out.innerHTML = item('bad', 'Could not patch', String(err.message || err)); btn.disabled = false; return; }
+  const slaves = new Map();
+  if (m.v.kind !== 'aga') {
+    for (const e of entries) {
+      if (dirOf(e.path) !== m.dir || !lc(e.path).endsWith('.slave') || e.size >= 100000) continue;
+      const s = patchSlave(await e.read());
+      if (s) slaves.set(e, s);
+    }
+    if (!slaves.size) { out.innerHTML = item('bad', 'Could not patch', 'I need the game\'s <code>.slave</code> file (WHDLoad slave 2.1) next to <code>Disk.1</code>. Drop the whole game folder.'); btn.disabled = false; return; }
+  }
   const root = dirOf(m.dir), top = root ? root.split('/').pop() : (m.dir ? m.dir.split('/').pop() : 'ChaosEngine');
   const full = []; let total = 0;
   const prefix = m.dir ? m.dir + '/' : '';
   for (const e of entries) {
     if (m.dir && !e.path.startsWith(prefix)) continue;
     const rel = m.dir ? e.path.slice(prefix.length) : e.path;
-    const data = e === m.e ? patched : await e.read();
+    const data = e === m.e ? patched : slaves.get(e) || await e.read();
     full.push({ path: top + '/' + rel, data }); total += data.length;
   }
   lastFull = full;
-  const readme = new TextEncoder().encode(['The Chaos Engine 50 fps patch', '=============================', 'This ZIP contains your complete game folder with the 50 fps patch already applied (only Disk.1 changed).', 'Copy the game folder to your Amiga (replace the old one; keep a backup first).', 'Needs 2 MB chip RAM (a stock A1200 is fine). In game, F9 switches the smoothing on and off (on by default).', ''].join('\r\n'));
+  const readme = new TextEncoder().encode(['The Chaos Engine 50 fps patch', '=============================', 'This ZIP contains your complete game folder with the 50 fps patch already applied (Disk.1' + (slaves.size ? ' and the slave' : ' only') + ' changed).', 'Copy the game folder to your Amiga (replace the old one; keep a backup first).', 'Needs 2 MB chip RAM (a stock A1200 is fine). In game, F9 switches the smoothing on and off (on by default).', ''].join('\r\n'));
   const blob = CE50.makeZip([...full, { path: 'README_50fps.txt', data: readme }]);
-  const u = URL.createObjectURL(blob), uD = URL.createObjectURL(new Blob([patched]));
+  const changed = [{ path: top + '/' + base(m.e.path), data: patched }, ...[...slaves].map(([e, data]) => ({ path: top + '/' + base(e.path), data }))];
+  const u = URL.createObjectURL(blob), uD = URL.createObjectURL(CE50.makeZip(changed));
   out.innerHTML = `<div class="item ok"><h3>Done &mdash; your complete game folder, patched</h3>
     <p>${full.length} files (${fmtMB(total)}) in a ZIP. Unpack it and copy the game folder to your Amiga, replacing the old one. Keep a backup of the original first.</p>
     <div class="row"><a class="btn" style="text-decoration:none" href="${u}" download="${top}_50fps.zip">Download complete game folder (ZIP)</a></div>
-    <details><summary>Other downloads</summary><div class="row"><a class="btn ghost" style="text-decoration:none" href="${uD}" download="Disk.1">Patched Disk.1 only</a></div></details>
+    <details><summary>Other downloads</summary><div class="row"><a class="btn ghost" style="text-decoration:none" href="${uD}" download="ChaosEngine_50fps_changed_files.zip">Changed files only (ZIP)</a></div></details>
     <p style="margin-top:10px">In game: <kbd>F9</kbd> turns the smoothing on/off.</p></div>`;
   btn.disabled = false;
 }
