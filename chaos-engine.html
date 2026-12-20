@@ -58,6 +58,7 @@
 
   <div id="results"></div>
   <div class="row" id="actions" style="display:none">
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="ovs" checked> <span><b>Vertical overscan</b> (ECS game): 220 picture lines instead of 176, +25% playfield</span></label>
     <button class="btn" id="make" type="button">Make 50&nbsp;fps version</button>
   </div>
   <div id="out"></div>
@@ -77,7 +78,7 @@
   </details>
   <details class="card">
     <summary>What exactly does it change?</summary>
-    <p>Only <code>Disk.1</code> differs from your original (the packed game program inside it is unpacked, extended and packed again). For the ECS game the slave is also changed: it reserves 4&nbsp;KB more expansion memory, and the second joystick button no longer acts as the space bar; <code>Disk.2</code> and all other files are copied unchanged. The patch renders one extra frame between two game steps and moves the camera, sprites and objects to in-between positions. It needs <b>2&nbsp;MB chip RAM and a 68020 or faster CPU</b> (a stock A1200 is fine; an expanded A500+/A600 with 2&nbsp;MB chip and an accelerator should work too, but has not been tested on real hardware yet &mdash; reports welcome): a small helper is copied into high chip RAM at start, and the extra frame needs the extra CPU speed. On a plain 68000 the game may slow down. Press <kbd>F9</kbd> to turn the effect off any time.</p>
+    <p>Only <code>Disk.1</code> differs from your original (the packed game program inside it is unpacked, extended and packed again). For the ECS game the slave is also changed: it reserves 4&nbsp;KB more expansion memory (and the chip RAM size, see below), and the second joystick button no longer acts as the space bar; <code>Disk.2</code> and all other files are copied unchanged. The patch renders one extra frame between two game steps and moves the camera, sprites and objects to in-between positions. It needs <b>2&nbsp;MB chip RAM and a 68020 or faster CPU</b> (a stock A1200 is fine; an expanded A500+/A600 with 2&nbsp;MB chip and an accelerator should work too, but has not been tested on real hardware yet &mdash; reports welcome): a small helper is copied into high chip RAM at start, and the extra frame needs the extra CPU speed. On a plain 68000 the game may slow down. Press <kbd>F9</kbd> to turn the effect off any time. The ECS version also shows much more of the playfield: 220 picture lines instead of 176 (the status panel moves down to the bottom of the screen, below line 255 of the PAL picture, so it also needs a PAL screen); for that the slave reserves 128&nbsp;KB more chip RAM.</p>
     <p>This is experimental. It was tested in an emulator (A1200, 4&nbsp;MB fast) through the first levels; other levels and real hardware are still to be tested.</p>
   </details>
 
@@ -412,7 +413,7 @@ const CE50 = (() => {
   // ---------- the Chaos Engine patch ----------
   // p = DATA.ce (constants + bootstrap bytes); disk = original Disk.1 bytes. Returns the patched Disk.1.
   const RNC_OFF = 0x9e1c, STAGE = 0x9c00;
-  async function patchDisk(disk, p, progress) {
+  async function patchDisk(disk, p, progress, opts) {
     const boot = b64(p.boot);
     const { out: u } = rnc2Unpack(disk, RNC_OFF);
     const dvd = new DataView(disk.buffer, disk.byteOffset);
@@ -422,6 +423,12 @@ const CE50 = (() => {
     const n = dvu.getUint32(L + 4);
     if (dvu.getUint32(L) !== 0x3ec || dvu.getUint32(L + 8) !== 0 || L + 16 + 4 * n !== u.length) throw new Error('unexpected relocation block');
     if (dvu.getUint32(p.site + 2) !== p.siteOrig) throw new Error('unexpected code at the patch address');
+    if (opts && opts.overscan) {   // vertical overscan: static edits of the game code (offset, expected bytes, new bytes)
+      for (const [off, o, nw] of p.ov) {
+        for (let i = 0; i < o.length; i += 2) if (u[off + i / 2] !== parseInt(o.substr(i, 2), 16)) throw new Error('unexpected code at overscan patch address 0x' + off.toString(16));
+        for (let i = 0; i < nw.length; i += 2) u[off + i / 2] = parseInt(nw.substr(i, 2), 16);
+      }
+    }
     const hpad = (boot.length + 3) & ~3, newL = p.hk + hpad;
     if (newL !== p.newL) throw new Error('bootstrap size mismatch');
     const img = new Uint8Array(newL + 16 + 4 * n); img.set(u.subarray(0, L));
@@ -476,7 +483,7 @@ if (typeof module !== 'undefined') module.exports = CE50;
 
 </script>
 <script>
-const DATA = {"ce":{"name":"The Chaos Engine (ECS)","L":460324,"ulen":467768,"site":1470,"siteOrig":9788,"hk":503552,"newL":504616,"hunkBytes":514108,"boot":"WY9I5+DwQfr/+JH8AAevACQIxHzwANS8AAfwAC9CABwkQkP6AJgwPADaJNlRyP/8JEIgCNGqASDRqgEm0aoBLNGqATLRqgF80aoB8NGqAvLRqgMK0aoDMNGqAzbRqgM80aoDTtGqA1QhQgXAIAJYgDF8TvkEHCFABB5YgDG8TvkBcAABSQ4hgAFwAAFJEDG8TnEBcAABSRRYgDG8TvkBcAABSZIhgAFwAAFJlCZ4AgBOqwAgTN8PB051TnFgAAAOYAAB3GAAAuxgAAMySOf//kn6A0IQLQf8sCwAAmcoGUAAArA8AFZmBkZsAApgGLA8AFdmBmEAAUZgDLA8AFhmBkZUQmwABEpUZwobfAACCatgAAEgG3wAAQmrSmwABGYKYQABUjl8AAEABDAtCfQ5QAAQNACUbAAMNgJqAkRDtnwAIG4I4kKQQjtACfQwLQn2OUAAEjQAlGwADjYCagJEQ7Z8ACBuCOJCkEI7QAn2Te096EP6A0hF+gTUfmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHZRz/+2Qe0cNEP6Bg4wPACLIthRyP/8TrkAACY8TrkAAaZETrkAAMXOTrkAAEI4SfoCIEH6BeRD7Rw0MDwAiyLYUcj//DtsABAJ9DtsABIJ9k3tPehF+gQyfmM8mj1aAAJN7gB2Uc//9FNtCbphQkzff/9O+QAAJjxKbQzwaiBKLQy5ZhpCbQzwQm0M8kHtRyBhDkHtR5ZhCBt8AAEMuU51CKgABwBsZwYI6AAEAGxOdUn6AZ45bQn0AAw5bQn2AA5N7T3oQ/oCMn5jMtYy7gACTe4AdlHP//ROdRtBB/pI55CISfoBbCB5AAA22koo/9NqUFDsAAkMLAAZAAhialIsAAgMLAAZAAhmXlIsAAg2LRAeIC0MYGciIC0MYOGYK0AMYMC8DwAAAGfu4Zg7QBAeAC0ACEdpsENmLht8ACAH/WAmECwACEIsAAhKAGcasDwAGWUODC0AIAf9ZgxCLQf9YAYI7QAEB/pKKP/PalBQ7AAHDCwAGQAGYmpSLAAGDCwAGQAGZl5SLAAGNi0QRiAtDGRnIiAtDGThmCtADGTAvA8AAABn7uGYO0AQRgAtAAhH37BDZi4bfAAgB/1gJhAsAAZCLAAGSgBnGrA8ABllDgwtACAH/WYMQi0H/WAGCO0ABAf5TN8RCU75AAAFDggAAARnEkouAFhnDAjuAAIARU75AAFJ3ggAAAdnJgguAAUARWYYSnoARGYSCAAABmYMCO4AAgBsTvkAAUmyTvkAAUkWTvkAAUneSnoAIGcMCO4AAgBFTvkAAUmYTvkAAUnaAAAAAAAAAAAAAAAAAAAAAAAAAAA=","origSha":"219ff0065be8faf14e24586f63c033ba9a47571f724f884a22331f87ee2b30f4","outSha":"a5fafa7167919dea78db9509c5d1b713ef5d8b7d54fb8a38e1095642515621c4","kind":"ecs","buggySha":"2803cd255d2f9ec35a267328dca017f2c14db00a5522bdf88891e2f246266fbf","prev":["e9b6247d548dcf445530826ae76fd448f1e828dec4987bae74e46660e56a6ec8","d5f5c5a6ed4af0a5e3f20199a1fa73e74f0eb0bf122fa1bfe17067cb4683ada9","c0039b4206d2da62e96157db3065f22480457936361a8c7092de1bf2179dcb77","b402fdf1caac7c05006062ad44730f035e6e56e8769a9b1bd019a65d67efc875","e2192798afe558958b3c7be860e89c0fdf9c717683689c9290e218b837b2b05d","c84c268e85766ae48f0102132bd691e2859ce13247b0133ecd5bfdf05ad1ce24"]},"aga":{"kind":"aga","name":"The Chaos Engine (AGA)","boot":"QqdI54DgQfr/+JH8AAhvEEP6ACpF+QAeAAAwPABjJNlRyP/8Q+gFoiK8AB4AAEPoADgvSQAQTN8HAU51SOf//kn6AXwQLQgOsCwAAmcQGUAAArA8AFhmBkZUQmwABEpUZwobfAACCpVgAAEgG3wAAQqVSmwABGYKYQABGjl8AAEABDAtCt45QAAKNACUbAAGNgJqAkRDtnwAIG4I4kKQQjtACt4wLQrgOUAADDQAlGwACDYCagJEQ7Z8ACBuCOJCkEI7QArgTe0/OEP6A3BF+gT8fmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHdRz/+2Qe0dNEP6BjYwPACLIthRyP/8TrkAADr0TrkAAbYgTrkAANUCTrkAAFRkSfoAckH6BgxD7R00MDwAiyLYUcj//DtsAAoK3jtsAAwK4E3tPzhF+gRafmM8mj1aAAJN7gB3Uc//9FNtCqRhCkzff/9O+QAAOvRJ+gAoOW0K3gAGOW0K4AAITe0/OEP6ApJ+YzLWMu4AAk3uAHdRz//0TnUAAAAAAAAAAAAAAAAAAA==","rncOff":2164,"baseLen":552720,"bootLen":460,"site":1440,"siteOrig":10368,"room":84992,"origSha":"0c42ad540f7cfb6e3aa4a2b034182fd3a5987e0316ba2fa478586adfb8bca6f5","outSha":"d874b95978362145d2ebbcd03fe65d3120d4012347d22b2307af097392d3a1de"}};
+const DATA = {"ce":{"name":"The Chaos Engine (ECS)","L":460324,"ulen":467768,"site":1470,"siteOrig":9788,"hk":503552,"newL":504616,"hunkBytes":514108,"boot":"WY9I5+DwQfr/+JH8AAevACQIxHzwANS8AAfwAC9CABwkQkP6AJgwPADaJNlRyP/8JEIgCNGqASDRqgEm0aoBLNGqATLRqgF80aoB8NGqAvLRqgMK0aoDMNGqAzbRqgM80aoDTtGqA1QhQgXAIAJYgDF8TvkEHCFABB5YgDG8TvkBcAABSQ4hgAFwAAFJEDG8TnEBcAABSRRYgDG8TvkBcAABSZIhgAFwAAFJlCZ4AgBOqwAgTN8PB051TnFgAAAOYAAB3GAAAuxgAAMySOf//kn6A0IQLQf8sCwAAmcoGUAAArA8AFZmBkZsAApgGLA8AFdmBmEAAUZgDLA8AFhmBkZUQmwABEpUZwobfAACCatgAAEgG3wAAQmrSmwABGYKYQABUjl8AAEABDAtCfQ5QAAQNACUbAAMNgJqAkRDtnwAIG4I4kKQQjtACfQwLQn2OUAAEjQAlGwADjYCagJEQ7Z8ACBuCOJCkEI7QAn2Te096EP6A0hF+gTUfmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHZRz/+2Qe0cNEP6Bg4wPACLIthRyP/8TrkAACY8TrkAAaZETrkAAMXOTrkAAEI4SfoCIEH6BeRD7Rw0MDwAiyLYUcj//DtsABAJ9DtsABIJ9k3tPehF+gQyfmM8mj1aAAJN7gB2Uc//9FNtCbphQkzff/9O+QAAJjxKbQzwaiBKLQy5ZhpCbQzwQm0M8kHtRyBhDkHtR5ZhCBt8AAEMuU51CKgABwBsZwYI6AAEAGxOdUn6AZ45bQn0AAw5bQn2AA5N7T3oQ/oCMn5jMtYy7gACTe4AdlHP//ROdRtBB/pI55CISfoBbCB5AAA22koo/9NqUFDsAAkMLAAZAAhialIsAAgMLAAZAAhmXlIsAAg2LRAeIC0MYGciIC0MYOGYK0AMYMC8DwAAAGfu4Zg7QBAeAC0ACEdpsENmLht8ACAH/WAmECwACEIsAAhKAGcasDwAGWUODC0AIAf9ZgxCLQf9YAYI7QAEB/pKKP/PalBQ7AAHDCwAGQAGYmpSLAAGDCwAGQAGZl5SLAAGNi0QRiAtDGRnIiAtDGThmCtADGTAvA8AAABn7uGYO0AQRgAtAAhH37BDZi4bfAAgB/1gJhAsAAZCLAAGSgBnGrA8ABllDgwtACAH/WYMQi0H/WAGCO0ABAf5TN8RCU75AAAFDggAAARnEkouAFhnDAjuAAIARU75AAFJ3ggAAAdnJgguAAUARWYYSnoARGYSCAAABmYMCO4AAgBsTvkAAUmyTvkAAUkWTvkAAUneSnoAIGcMCO4AAgBFTvkAAUmYTvkAAUnaAAAAAAAAAAAAAAAAAAAAAAAAAAA=","origSha":"219ff0065be8faf14e24586f63c033ba9a47571f724f884a22331f87ee2b30f4","outSha":"d2b57c80135a304fd78afe1757d7e0a2015b4d4d3d1462c9bbeb6352fe405cff","kind":"ecs","buggySha":"2803cd255d2f9ec35a267328dca017f2c14db00a5522bdf88891e2f246266fbf","prev":["e9b6247d548dcf445530826ae76fd448f1e828dec4987bae74e46660e56a6ec8","d5f5c5a6ed4af0a5e3f20199a1fa73e74f0eb0bf122fa1bfe17067cb4683ada9","c0039b4206d2da62e96157db3065f22480457936361a8c7092de1bf2179dcb77","b402fdf1caac7c05006062ad44730f035e6e56e8769a9b1bd019a65d67efc875","e2192798afe558958b3c7be860e89c0fdf9c717683689c9290e218b837b2b05d","c84c268e85766ae48f0102132bd691e2859ce13247b0133ecd5bfdf05ad1ce24","a5fafa7167919dea78db9509c5d1b713ef5d8b7d54fb8a38e1095642515621c4","49cdf19a43e978fadde16a14814c89c8d8934b3809b40793ce0c303b28355311","014982fadbc1fe43a7a7d50b498b48e5d164c694cc1b99c82b748e8c6b18c47f","d512cf5456bddac4b5a1de9b43eee8c4516b73558a5906fb4a6a81999d76e60c"],"ov":[[239,"39","2d"],[245,"38","2c"],[500,"000b","000e"],[108,"00080000","000a0000"],[7294,"1d0a","24ea"],[116968,"1d0a","24ea"],[9996,"1d0a","24ea"],[10124,"1d0a","24ea"],[11010,"1d0a","24ea"],[13772,"1d0a","24ea"],[14212,"1d0a","24ea"],[14232,"1d0a","24ea"],[14252,"1d0a","24ea"],[14272,"1d0a","24ea"],[14336,"1d0a","24ea"],[14356,"1d0a","24ea"],[14376,"1d0a","24ea"],[14396,"1d0a","24ea"],[66696,"1d0a","24ea"],[116240,"1d0a","24ea"],[116286,"1d0a","24ea"],[7428,"1ce0","24c0"],[7434,"1ce0","24c0"],[7652,"1ce0","24c0"],[7896,"1ce0","24c0"],[7948,"1ce0","24c0"],[8300,"1ce0","24c0"],[8350,"1ce0","24c0"],[8356,"1ce0","24c0"],[13614,"00015c78","0001baf8"],[8840,"00b0","00e0"],[8858,"00b0","00e0"],[8866,"00b0","00e0"],[8910,"00b0","00e0"],[9640,"00b0","00e0"],[98858,"04470058","0447006e"],[98870,"0440000be948","e948044000dc"],[116244,"3a14","49d4"],[116290,"3a14","49d4"],[116248,"571e","6ebe"],[116294,"571e","6ebe"],[7558,"0ef4","0f00"],[7660,"0ef4","0f00"],[13642,"323c74283b410998","223c000093a84e71"],[13658,"d2c1","d3c1"],[13672,"d2c1","d3c1"],[7898,"74027209216e1d0a1d0a216e3a143a14216e571e571e20de51c9ffeadcfc7400d0fc740051caffdc","740b720920de51c9fffcdcfc24c2d0fc24c251caffee4e714e714e714e714e714e714e714e714e71"],[8302,"74027009216e1d0a1d0a216e3a143a14216e571e571e20de51c8ffeadcfc7400d0fc740051caffdc","740b700920de51c8fffcdcfc24c2d0fc24c251caffee4e714e714e714e714e714e714e714e714e71"],[7482,"20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de","700c20d924db28de51c8fff84e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[7700,"232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24","700c232027222d2451c8fff84e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[8106,"c198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19c","3f01720ec198c19ac19c51c9fff8321f4e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[8664,"c198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19c","3f01720ec198c19ac19c51c9fff8321f4e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[8368,"2210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c1","3f02740e2210c280e28920c12212c280e28924c12214c280e28928c151caffe6341f4e7548e7604043f90000165427490084362d0fa648c37000102d0faa671c0c0000dc64167200122d081dd0410c4001006436e148004000036010102d081ce1480040000306830000002a3280337cfffe000241e90004237c0001fffe0024237cffdffffe0028602604400100e1480040000322bcffdffffe33400004337cfffe000641e90008237c0001fffe00282248323c00e0740732c15489544151cafff84cdf02064e7507dffffe00e0000000e2000000e4000000e6000000e8000000ea000000ec000000ee000000f0000000f200000100520000920034009400cc01080002010a0002010200004e714e714e714e714e714e714e714e714e714e71"],[7954,"2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c","3f01720e2010d1982012d19a2014d19c51c9fff2321f6078422d10d648e7c0c041f90000168043fa023e701020d951c8fffc323c0180701f30c14258544151c8fff820fc21e1fffe20fc0096010020fcfffffffe4cdf03034e754e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[272,"422d10d6","61001e18"],[14276,"362d0fa648c3102d0faa6612102d081c362d0fa648c306830000002a6004d02d081d10805888","6100e90e4e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[304,"00001654","00001854"],[14406,"000008b8","00001684"],[14648,"000008f8","000016c4"],[458190,"3701","2b01"],[458208,"3882","2c82"],[458212,"00c1","20c1"],[458250,"3903fffe","008a0000"]]},"aga":{"kind":"aga","name":"The Chaos Engine (AGA)","boot":"QqdI54DgQfr/+JH8AAhvEEP6ACpF+QAeAAAwPABjJNlRyP/8Q+gFoiK8AB4AAEPoADgvSQAQTN8HAU51SOf//kn6AXwQLQgOsCwAAmcQGUAAArA8AFhmBkZUQmwABEpUZwobfAACCpVgAAEgG3wAAQqVSmwABGYKYQABGjl8AAEABDAtCt45QAAKNACUbAAGNgJqAkRDtnwAIG4I4kKQQjtACt4wLQrgOUAADDQAlGwACDYCagJEQ7Z8ACBuCOJCkEI7QArgTe0/OEP6A3BF+gT8fmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHdRz/+2Qe0dNEP6BjYwPACLIthRyP/8TrkAADr0TrkAAbYgTrkAANUCTrkAAFRkSfoAckH6BgxD7R00MDwAiyLYUcj//DtsAAoK3jtsAAwK4E3tPzhF+gRafmM8mj1aAAJN7gB3Uc//9FNtCqRhCkzff/9O+QAAOvRJ+gAoOW0K3gAGOW0K4AAITe0/OEP6ApJ+YzLWMu4AAk3uAHdRz//0TnUAAAAAAAAAAAAAAAAAAA==","rncOff":2164,"baseLen":552720,"bootLen":460,"site":1440,"siteOrig":10368,"room":84992,"origSha":"0c42ad540f7cfb6e3aa4a2b034182fd3a5987e0316ba2fa478586adfb8bca6f5","outSha":"d874b95978362145d2ebbcd03fe65d3120d4012347d22b2307af097392d3a1de"}};
 const VARIANTS = [DATA.ce, DATA.aga];
 const $ = id => document.getElementById(id);
 let entries = [], matches = [], skipped = [];
@@ -561,7 +568,7 @@ async function scan(list, failed) {
     const bytes = await e.read();
     const sha = CE50.sha256(bytes);
     const dir = dirOf(e.path);
-    const v = VARIANTS.find(x => sha === x.origSha || sha === x.outSha || sha === x.buggySha || (x.prev || []).includes(sha));
+    const v = VARIANTS.find(x => sha === x.origSha || sha === x.outSha || sha === x.buggySha || (x.prev || []).includes(sha) || sha === x.ovSha);
     matches.push({ e, sha, dir, v, status: !v ? 'other' : sha === v.origSha ? 'ok' : 'patched', sl: await slaveInfo(list, dir) });
   }
   render();
@@ -584,13 +591,23 @@ function render() {
 
 const fmtMB = n => (n / 1048576).toFixed(1) + ' MB';
 // ECS only: the hook lives just above the game's own 508K of expansion memory, so the slave must reserve it
-function patchSlave(bytes) {
+function patchSlave(bytes, overscan) {
   const at = new TextDecoder('latin1').decode(bytes).indexOf('WHDLOADS');
   if (at < 0) return null;
   const d = Uint8Array.from(bytes), dv = new DataView(d.buffer), off = at + 8 + 0x14;
   const exp = dv.getUint32(off);
   if (exp !== 0x7F000 && exp !== 0x80000) return null;
   dv.setUint32(off, 0x80000);
+  if (overscan) { if (dv.getUint32(off - 0x10) !== 0x80000) return null; dv.setUint32(off - 0x10, 0xA0000); }   // BaseMemSize: bigger screen buffers, game stack moves up
+  // text shown by WHDLoad before the game starts: put the credit into the slave's info string (same length, NUL padded)
+  const io = at - 0x24 + 0x48, ip = dv.getUint16(io) + at - 4;   // header offsets are relative to the hunk data start
+  if (ip > 0 && ip < d.length) {
+    let e = ip; while (e < d.length && d[e]) e++;
+    const old = new TextDecoder('latin1').decode(d.subarray(ip, e)), room = e - ip;
+    let txt = 'SviRu 50FPS' + (overscan ? ' + overscan' : '') + ' patch\n' + old.replace(/\n\nVersion .*$/, '').replace(/\n\nuse CUSTOM= to set the 12-char level password on startup/, '\nCUSTOM= sets a level password');
+    if (txt.length > room) txt = txt.slice(0, room);
+    for (let i = 0; i < room; i++) d[ip + i] = i < txt.length ? txt.charCodeAt(i) : 0;
+  }
   // the slave types a space on joystick button 2 (move.b #$20,(a5,d2.w)); the patch handles that button itself
   for (let i = 0; i + 6 <= d.length; i += 2)
     if (dv.getUint32(i) === 0x1BBC0020 && dv.getUint16(i + 4) === 0x2000) d[i + 3] = 0;
@@ -602,14 +619,15 @@ async function make() {
   const m = matches.find(x => x.usable); if (!m) return;
   out.innerHTML = item('ok', 'Patching&hellip;', '<span id="prog">Unpacking the game program&hellip;</span>');
   let patched;
+  const ovsOn = m.v.kind !== 'aga' && $('ovs').checked;   // ECS only; on by default
   try {
-    patched = await (m.v.kind === 'aga' ? CE50.patchDiskAga : CE50.patchDisk)(await m.e.read(), m.v, f => { const el = $('prog'); if (el) el.textContent = 'Packing the patched game program&hellip; '.replace('&hellip;', '...') + Math.round(f * 100) + '%'; });
+    patched = await (m.v.kind === 'aga' ? CE50.patchDiskAga : CE50.patchDisk)(await m.e.read(), m.v, f => { const el = $('prog'); if (el) el.textContent = 'Packing the patched game program&hellip; '.replace('&hellip;', '...') + Math.round(f * 100) + '%'; }, { overscan: ovsOn });
   } catch (err) { out.innerHTML = item('bad', 'Could not patch', String(err.message || err)); btn.disabled = false; return; }
   const slaves = new Map();
   if (m.v.kind !== 'aga') {
     for (const e of entries) {
       if (dirOf(e.path) !== m.dir || !lc(e.path).endsWith('.slave') || e.size >= 100000) continue;
-      const s = patchSlave(await e.read());
+      const s = patchSlave(await e.read(), ovsOn);
       if (s) slaves.set(e, s);
     }
     if (!slaves.size) { out.innerHTML = item('bad', 'Could not patch', 'I need the game\'s <code>.slave</code> file (WHDLoad slave 2.1) next to <code>Disk.1</code>. Drop the whole game folder.'); btn.disabled = false; return; }
