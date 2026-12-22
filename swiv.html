@@ -69,7 +69,7 @@
   <details class="card">
     <summary>What do I need?</summary>
     <ul>
-      <li>A 68020 or better CPU and at least 1&nbsp;MB chip RAM. An A1200 with fast RAM is recommended; tested on a real A1200 with a 68060. It does not work on a 68000.</li>
+      <li>A 68020 or better CPU and 2&nbsp;MB chip RAM (or 1&nbsp;MB chip plus 2&nbsp;MB fast). An A1200 with fast RAM is recommended; tested on a real A1200 with a 68060. It does not work on a 68000.</li>
       <li><b>Also runs on an A500 with a 68020</b>: ECS and 2&nbsp;MB chip RAM, no AGA or fast RAM needed (tested in an emulator).</li>
       <li>The SWIV WHDLoad install version 1.7 (<a href="https://www.whdload.de/games/SWIV.html" target="_blank" rel="noopener">whdload.de</a>).</li>
       <li>The install supports more than one release of the game. Only one of them gets 50&nbsp;fps so far; any other release runs as it does without the patch.</li>
@@ -376,7 +376,7 @@ async function make() {
     'This ZIP contains your complete game folder with the 50 fps patch already applied.',
     'Unpack it and copy the game folder to your Amiga (replace the old one; keep a backup first).',
     'In game, F9 switches the smoothing on and off (on by default).',
-    'Needs a 68020+ CPU and at least 1 MB chip RAM.',
+    'Needs a 68020+ CPU and 2 MB chip RAM (or 1 MB chip + 2 MB fast).',
     ''].join('\r\n'));
   const fullBlob = SW50.makeZip([...full, { path: 'README_50fps.txt', data: readmeFull }]);
   const changedBlob = SW50.makeZip([...changed.map(f => ({ path: f.path, data: f.data })), { path: 'README_50fps.txt', data: new TextEncoder().encode('Only the changed files. Unpack over your game folder (paths match your install). Back up first. F9 toggles the effect in game.\r\n') }]);
