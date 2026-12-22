@@ -11,10 +11,11 @@ Smooth, interpolated **50 fps** motion for classic Amiga games running under WHD
 | The Chaos Engine (ECS) | [**Open patcher**](https://sviru007.github.io/amiga-50fps/chaos-engine.html) | slave 2.1 (16.04.2020), needs 2 MB chip | tested on real A1200 (not every level played yet) |
 | The Chaos Engine (AGA) | [**Open patcher**](https://sviru007.github.io/amiga-50fps/chaos-engine.html) (same page) | AGA RawDIC images, slave 2.1 or 1.2, needs 2 MB chip and a 68020+ CPU (expanded A500+/A600 with accelerator: untested, reports welcome) | emulator-tested (level 1); real hardware not yet |
 | SWIV | [**Open patcher**](https://sviru007.github.io/amiga-50fps/swiv.html) | WHDLoad install 1.9 or 1.7, needs a 68020+ CPU and 2 MB chip (or 1 MB chip + 2 MB fast) | tested on real A1200/68060 (install 1.7; the 1.9 build in an emulator so far); also runs on an A500 with ECS, 68020 and 2 MB chip (emulator); not every level played yet |
+| Xenon 2: Megablast | [**Open patcher**](https://sviru007.github.io/amiga-50fps/xenon2.html) | WHDLoad install 1.13 or 1.12, two-disk release; needs an AGA Amiga with a 68020+ CPU and 2 MB chip (fast RAM recommended) | tested on real A1200/68060 (first level); the 1.13 build in an emulator so far |
 
 ## Layout
 
-Each game page is one self-contained HTML file (`cannon-fodder.html`, `chaos-engine.html`, `swiv.html`; patch code and logic included, readable, no external requests). No game data must be committed (see `.gitignore`).
+Each game page is one self-contained HTML file (`cannon-fodder.html`, `chaos-engine.html`, `swiv.html`, `xenon2.html`; patch code and logic included, readable, no external requests). No game data must be committed (see `.gitignore`).
 
 ## Disclaimer
 
