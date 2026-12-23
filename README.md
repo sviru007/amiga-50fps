@@ -13,7 +13,7 @@ Smooth, interpolated **50 fps** motion for classic Amiga games running under WHD
 | SWIV | [**Open patcher**](https://sviru007.github.io/amiga-50fps/swiv.html) | WHDLoad install 1.9 or 1.7, needs a 68020+ CPU and 2 MB chip (or 1 MB chip + 2 MB fast) | tested on real A1200/68060 (install 1.7; the 1.9 build in an emulator so far); also runs on an A500 with ECS, 68020 and 2 MB chip (emulator); not every level played yet |
 | Xenon 2: Megablast | [**Open patcher**](https://sviru007.github.io/amiga-50fps/xenon2.html) | WHDLoad install 1.13 or 1.12, two-disk release; needs an AGA Amiga with a 68020+ CPU and 2 MB chip (fast RAM recommended) | tested on real A1200/68060 (first level); the 1.13 build in an emulator so far |
 | Lethal Xcess | [**Open patcher**](https://sviru007.github.io/amiga-50fps/lethal-xcess.html) | WHDLoad install 1.3; needs an AGA Amiga with a 68020+ CPU and 2 MB chip (fast RAM recommended) | tested on real A1200/68060; all five levels run in an emulator |
-| Wings of Death | [**Open patcher**](https://sviru007.github.io/amiga-50fps/wings-of-death.html) | WHDLoad install 1.03; needs an AGA Amiga with a 68020+ CPU and 2 MB chip | emulator-tested (all seven stages); real hardware not yet |
+| Wings of Death | [**Open patcher**](https://sviru007.github.io/amiga-50fps/wings-of-death.html) | WHDLoad install 1.03; needs an AGA Amiga with a 68020+ CPU and 2 MB chip | tested on real A1200/68060; all seven stages run in an emulator |
 
 ## Layout
 
