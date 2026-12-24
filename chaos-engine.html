@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Chaos Engine 50 fps patcher (ECS + AGA)</title>
+<title>The Chaos Engine 50 fps patcher (ECS)</title>
 <style>
   :root { --bg:#f6f4ef; --card:#ffffff; --ink:#1d1b16; --mute:#6b665b; --line:#dcd7ca; --accent:#c4501b; --accent2:#9a3c12; --ok:#1f7a3d; --warn:#a15c00; --bad:#b3261e; --okbg:#e6f4ea; --warnbg:#fff4e0; --badbg:#fdecea; }
   @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --card:#211e17; --ink:#efeadc; --mute:#a39d8d; --line:#3a3528; --accent:#e8743b; --accent2:#ff9a66; --ok:#6fcf8c; --warn:#f0b35a; --bad:#ff8a80; --okbg:#173222; --warnbg:#38290f; --badbg:#3a1a17; } }
@@ -36,12 +36,12 @@
 <body>
 <main>
   <h1>The Chaos Engine 50&nbsp;fps patcher</h1>
-  <p class="sub">Smooth, interpolated 50&nbsp;fps motion for the Amiga version of The Chaos Engine (WHDLoad, <b>ECS and AGA</b>). Game speed and logic stay the same. The ECS version also gets <b>vertical overscan</b>: the playfield grows from 176 to 220 picture lines (<b>25% more map on screen</b>) and the status panel moves to the very bottom of the PAL screen (optional, on by default). In game, press <kbd>F9</kbd> to switch the effect on and off (on by default). ECS also has <b>two-button controls</b> (button 1 shoots, button 2 uses the special; hold button 2 for about a second to switch specials; <kbd>F7</kbd> switches back to the classic one-button controls) and a cheat key: <kbd>F8</kbd> finishes the current level.</p>
+  <p class="sub">Smooth, interpolated 50&nbsp;fps motion for the Amiga version of The Chaos Engine (WHDLoad, <b>ECS version</b>). Game speed and logic stay the same. It also gets <b>vertical overscan</b>: the playfield grows from 176 to 220 picture lines (<b>25% more map on screen</b>) and the status panel moves to the very bottom of the PAL screen (optional, on by default). In game, press <kbd>F9</kbd> to switch the effect on and off (on by default). There are also <b>two-button controls</b> (button 1 shoots, button 2 uses the special; hold button 2 for about a second to switch specials; <kbd>F7</kbd> switches back to the classic one-button controls) and a cheat key: <kbd>F8</kbd> finishes the current level.</p>
 
   <div class="card">
     <b>How it works</b>
     <ol class="steps">
-      <li>Drag your WHDLoad game folder (<code>ChaosEngine</code> for ECS or <code>ChaosEngineAGA</code> for AGA, with the <code>.slave</code>, <code>Disk.1</code> and <code>Disk.2</code> in it) onto the box below.</li>
+      <li>Drag your WHDLoad game folder (<code>ChaosEngine</code>, with the <code>.slave</code>, <code>Disk.1</code> and <code>Disk.2</code> in it) onto the box below.</li>
       <li>Click <b>Make 50&nbsp;fps version</b>. It takes about half a minute.</li>
       <li>Download the ZIP. It contains your <b>complete game folder</b> with the patch already in place. Unpack it and copy the folder to your Amiga (replace the old one; keep a backup first).</li>
     </ol>
@@ -58,7 +58,7 @@
 
   <div id="results"></div>
   <div class="row" id="actions" style="display:none">
-    <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="ovs" checked> <span><b>Vertical overscan</b> (ECS game): 220 picture lines instead of 176, +25% playfield</span></label>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="ovs" checked> <span><b>Vertical overscan</b>: 220 picture lines instead of 176, +25% playfield</span></label>
     <button class="btn" id="make" type="button">Make 50&nbsp;fps version</button>
   </div>
   <div id="out"></div>
@@ -67,7 +67,6 @@
     <summary>Which version is supported?</summary>
     <ul>
       <li><b>The Chaos Engine</b> WHDLoad install by MiCK/Wepl/JOTD/Harry, slave <b>2.1 (16.04.2020)</b>, the ECS game (<code>Disk.1</code> / <code>Disk.2</code>).</li>
-      <li><b>The Chaos Engine AGA</b> WHDLoad install (<code>ChaosEngineAGA.slave</code>, slave 2.1 or the older 1.2) with the RawDIC <code>Disk.1</code> (913&nbsp;920 bytes) / <code>Disk.2</code> images.</li>
       <li><b>Twin Stick Chaos Engine</b> by Scott Chegg (a replacement ECS <code>ChaosEngine.slave</code> with move-and-aim controls, see the English Amiga Board): put its slave into the game folder before you drop the folder here; the page then adjusts that slave's memory size so the twin stick controls work together with the 50&nbsp;fps and overscan patch.</li>
       <li>The CD&sup3;&sup2; version is not supported.</li>
     </ul>
@@ -79,7 +78,7 @@
   </details>
   <details class="card">
     <summary>What exactly does it change?</summary>
-    <p>Only <code>Disk.1</code> differs from your original (the packed game program inside it is unpacked, extended and packed again). For the ECS game the slave is also changed: it reserves 4&nbsp;KB more expansion memory (and the chip RAM size, see below), and the second joystick button no longer acts as the space bar; <code>Disk.2</code> and all other files are copied unchanged. The patch renders one extra frame between two game steps and moves the camera, sprites and objects to in-between positions. It needs <b>2&nbsp;MB chip RAM and a 68020 or faster CPU</b> (a stock A1200 is fine; an expanded A500+/A600 with 2&nbsp;MB chip and an accelerator should work too, but has not been tested on real hardware yet &mdash; reports welcome): a small helper is copied into high chip RAM at start, and the extra frame needs the extra CPU speed. On a plain 68000 the game may slow down. Press <kbd>F9</kbd> to turn the effect off any time. The ECS version also shows much more of the playfield: 220 picture lines instead of 176 (the status panel moves down to the bottom of the screen, below line 255 of the PAL picture, so it also needs a PAL screen); for that the slave reserves 128&nbsp;KB more chip RAM.</p>
+    <p>Only <code>Disk.1</code> differs from your original (the packed game program inside it is unpacked, extended and packed again). The slave is also changed: it reserves 4&nbsp;KB more expansion memory (and the chip RAM size, see below), and the second joystick button no longer acts as the space bar; <code>Disk.2</code> and all other files are copied unchanged. The patch renders one extra frame between two game steps and moves the camera, sprites and objects to in-between positions. It needs <b>2&nbsp;MB chip RAM and a 68020 or faster CPU</b> (a stock A1200 is fine; an expanded A500+/A600 with 2&nbsp;MB chip and an accelerator should work too, but has not been tested on real hardware yet &mdash; reports welcome): a small helper is copied into high chip RAM at start, and the extra frame needs the extra CPU speed. On a plain 68000 the game may slow down. Press <kbd>F9</kbd> to turn the effect off any time. The patch also shows much more of the playfield: 220 picture lines instead of 176 (the status panel moves down to the bottom of the screen, below line 255 of the PAL picture, so it also needs a PAL screen); for that the slave reserves 128&nbsp;KB more chip RAM.</p>
     <p>This is experimental. It was tested in an emulator (A1200, 4&nbsp;MB fast) through the first levels; other levels and real hardware are still to be tested.</p>
   </details>
 
@@ -245,159 +244,6 @@ const CE50 = (() => {
   }
 
 
-  // ---------- RNC method 1 (used by the AGA game) ----------
-  function rnc1Unpack(data, off) {
-    if (data[off] !== 0x52 || data[off + 1] !== 0x4E || data[off + 2] !== 0x43 || data[off + 3] !== 1) throw new Error('no RNC1 block');
-    const dv = new DataView(data.buffer, data.byteOffset + off);
-    const ulen = dv.getUint32(4), plen = dv.getUint32(8);
-    const src = new Uint8Array(plen + 16); src.set(data.subarray(off + 18, off + 18 + plen));
-    const out = new Uint8Array(ulen + 4096); let o = 0, p = 0, buf = 0, cnt = 0;
-    const lword = q => src[q] | (src[q + 1] << 8);
-    const advance = n => { buf >>>= n; cnt -= n; if (cnt < 16) { p += 2; buf |= lword(p) << cnt; cnt += 16; } };
-    const read = (mask, n) => { const v = buf & mask; advance(n); return v; };
-    const fix = () => { cnt -= 16; buf &= (1 << cnt) - 1; buf |= lword(p) << cnt; cnt += 16; };
-    const mirror = (x, n) => { let top = 1 << (n - 1), bottom = 1; while (top > bottom) { const mask = top | bottom, m = x & mask; if (m !== 0 && m !== mask) x ^= mask; top >>= 1; bottom <<= 1; } return x; };
-    const readTable = () => {
-      const num = read(0x1F, 5); if (!num) return [];
-      const lens = []; for (let i = 0; i < num; i++) lens.push(read(0x0F, 4));
-      const t = []; let codeb = 0;
-      for (let k = 1; k <= 16; k++) { for (let i = 0; i < num; i++) if (lens[i] === k) { t.push([mirror(codeb, k), k, i]); codeb++; } codeb <<= 1; }
-      return t;
-    };
-    const huf = t => {
-      for (const [code, cl, value] of t) if ((buf & ((1 << cl) - 1)) === code) {
-        advance(cl);
-        if (value >= 2) { const v = 1 << (value - 1); return v | read(v - 1, value - 1); }
-        return value;
-      }
-      throw new Error('RNC1 huffman error');
-    };
-    buf = lword(0); cnt = 16; advance(2);
-    while (o < ulen) {
-      const raw = readTable(), dist = readTable(), ln = readTable();
-      let chc = read(0xFFFF, 16);
-      for (;;) {
-        const length = huf(raw);
-        if (length) { for (let i = 0; i < length; i++) out[o++] = src[p + i]; p += length; fix(); }
-        if (--chc <= 0) break;
-        const posn = huf(dist) + 1, l2 = huf(ln) + 2;
-        for (let i = 0; i < l2; i++) { out[o] = out[o - posn]; o++; }
-      }
-    }
-    if (o !== ulen) throw new Error('RNC1 length mismatch');
-    return out.subarray(0, ulen);
-  }
-
-  // RNC1 packer: lazy-matching LZ parse (hash chains) + canonical Huffman tables. Distances limited to 32766 (WHDLoad's decruncher requires it).
-  async function rnc1Parse(u0, progress) {
-    const n = u0.length, u = new Uint8Array(n + 8); u.set(u0);
-    const cap = 128, MAXD = 32766, MAXL = 4096;
-    const head = new Int32Array(1 << 24).fill(-1), prev = new Int32Array(n).fill(-1);
-    for (let i = 0; i < n; i++) if (i + 2 < n) { const k = (u[i] << 16) | (u[i + 1] << 8) | u[i + 2]; prev[i] = head[k]; head[k] = i; }
-    let bl = 0, bd = 0;
-    const find = pos => {
-      bl = 0; bd = 0;
-      if (pos + 3 > n) return;
-      let j = prev[pos], c = 0, lim = n - pos; if (lim > MAXL) lim = MAXL;
-      while (j >= 0 && c < cap) {
-        const d = pos - j; if (d > MAXD) break;
-        if (u[j + bl] === u[pos + bl] || bl === 0) {
-          let m = 0; while (m < lim && u[j + m] === u[pos + m]) m++;
-          if (m > bl || (m === bl && d < bd)) { bl = m; bd = d; }
-        }
-        j = prev[j]; c++;
-      }
-    };
-    const toks = []; let i = 0, tick = 0;
-    while (i < n) {
-      find(i);
-      if (bl >= 3) {
-        const l1 = bl, d1 = bd; find(i + 1); const l2 = bl, d2 = bd;
-        let gain = false;
-        if (l2 > l1 + 1) gain = true; else if (l2 === l1 + 1 && d2 < d1 && d1 > 255) gain = true;
-        if (gain) { i++; continue; }
-        toks.push(i, l1, d1); i += l1;
-      } else i++;
-      if (progress && ((++tick) & 0x3ff) === 0) { progress(i / n); await new Promise(r => setTimeout(r, 0)); }
-    }
-    return toks;
-  }
-  const symOf = v => v < 2 ? v : 32 - Math.clz32(v);
-  function huffLengths(freq, maxlen = 15) {
-    const syms = []; freq.forEach((f, s) => { if (f > 0) syms.push(s); });
-    const res = new Array(freq.length).fill(0);
-    if (!syms.length) return res;
-    if (syms.length === 1) { res[syms[0]] = 1; return res; }
-    let f = freq.slice();
-    for (;;) {
-      let h = syms.map((s, i) => [f[s], i, [s]]); const depth = {}; syms.forEach(s => depth[s] = 0); let cnt = h.length;
-      while (h.length > 1) {
-        h.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-        const a = h.shift(), b = h.shift();
-        for (const s of a[2].concat(b[2])) depth[s]++;
-        h.push([a[0] + b[0], cnt++, a[2].concat(b[2])]);
-      }
-      if (Math.max(...syms.map(s => depth[s])) <= maxlen) { syms.forEach(s => res[s] = depth[s]); return res; }
-      f = f.map(x => x ? Math.max(1, x >> 1) : 0);
-    }
-  }
-  function canon(lens) {
-    const code = {}; let val = 0;
-    for (let L = 1; L <= 16; L++) { lens.forEach((l, s) => { if (l === L) { code[s] = [val, L]; val++; } }); val <<= 1; }
-    return code;
-  }
-  async function rnc1Pack(u, progress) {
-    const n = u.length, toks = await rnc1Parse(u, progress);
-    const subs = []; let pos = 0;
-    for (let k = 0; k < toks.length; k += 3) { const p = toks[k]; subs.push([pos, p - pos, toks[k + 1], toks[k + 2]]); pos = p + toks[k + 1]; }
-    subs.push([pos, n - pos, 0, 0]);
-    const MAXSUB = 60000, chunks = []; for (let i = 0; i < subs.length; i += MAXSUB) chunks.push(subs.slice(i, i + MAXSUB));
-    const out = []; let wi = -1, cnt = 0;
-    const bit = v => { if (wi < 0 || cnt === 16) { wi = out.length; out.push(0, 0); cnt = 0; } if (v) out[wi + (cnt >> 3)] |= 1 << (cnt & 7); cnt++; };
-    const bits = (v, k) => { for (let i = 0; i < k; i++) bit((v >> i) & 1); };
-    const putVal = (code, v) => { const s = symOf(v), [c, L] = code[s]; for (let i = L - 1; i >= 0; i--) bit((c >> i) & 1); if (s >= 2) bits(v - (1 << (s - 1)), s - 1); };
-    const putTable = lens => { let k = lens.length; while (k && lens[k - 1] === 0) k--; bits(k, 5); for (let i = 0; i < k; i++) bits(lens[i], 4); };
-    bit(0); bit(0);
-    const trace = [];
-    for (const ch of chunks) {
-      const fr = new Array(40).fill(0), fd = new Array(40).fill(0), fl = new Array(40).fill(0);
-      for (const [, r, L, d] of ch) { fr[symOf(r)]++; if (L) { fd[symOf(d - 1)]++; fl[symOf(L - 2)]++; } }
-      const lr = huffLengths(fr), ld = huffLengths(fd), ll = huffLengths(fl), cr = canon(lr), cd = canon(ld), cl = canon(ll);
-      putTable(lr); putTable(ld); putTable(ll); bits(ch.length, 16);
-      for (let k = 0; k < ch.length; k++) {
-        const [p, r, L, d] = ch[k];
-        putVal(cr, r); for (let t = 0; t < r; t++) out.push(u[p + t]);
-        trace.push([p + r, out.length]);
-        if (k + 1 < ch.length) { putVal(cd, d - 1); putVal(cl, L - 2); trace.push([p + r + L, out.length]); }
-      }
-    }
-    const plen = out.length; let worst = -1e9;
-    for (const [oend, cons] of trace) worst = Math.max(worst, oend - (n - plen + cons));
-    const leeway = Math.max(worst, 0) + 16;
-    const blob = new Uint8Array(18 + plen), dv = new DataView(blob.buffer);
-    blob.set([0x52, 0x4E, 0x43, 1]); dv.setUint32(4, n); dv.setUint32(8, plen);
-    dv.setUint16(12, crc16(u)); blob.set(out, 18); dv.setUint16(14, crc16(blob.subarray(18)));
-    blob[16] = Math.min(leeway, 255); blob[17] = chunks.length;
-    return blob;
-  }
-
-  // ---------- the Chaos Engine AGA patch ----------
-  async function patchDiskAga(disk, p, progress) {
-    const boot = b64(p.boot), u = rnc1Unpack(disk, p.rncOff);
-    if (u.length !== p.baseLen) throw new Error('unexpected game file layout');
-    const dv0 = new DataView(u.buffer, u.byteOffset);
-    if (u[0] !== 0x60 || u[1] !== 0 || u[2] !== 0 || u[3] !== 0x36 || u[p.site] !== 0x4E || u[p.site + 1] !== 0xB9 || dv0.getUint32(p.site + 2) !== p.siteOrig) throw new Error('unexpected code at the patch address');
-    if (boot.length !== p.bootLen) throw new Error('bootstrap size mismatch');
-    const img = new Uint8Array(p.baseLen + boot.length); img.set(u); img.set(boot, p.baseLen);
-    const dv = new DataView(img.buffer);
-    img[0] = 0x60; img[1] = 0xFF; dv.setInt32(2, p.baseLen - 2);
-    dv.setUint32(p.site + 2, p.baseLen);
-    const blob = await rnc1Pack(img, progress);
-    if (blob.length > p.room) throw new Error('packed game file does not fit (' + blob.length + ' bytes)');
-    const d = Uint8Array.from(disk); d.set(blob, p.rncOff);
-    return d;
-  }
-
   // ---------- make CRC16 of img equal 'target' by choosing two bytes at 'off' ----------
   function forgeCrc(img, off, target) {
     img = Uint8Array.from(img); img[off] = 0; img[off + 1] = 0;
@@ -478,14 +324,14 @@ const CE50 = (() => {
   }
 
 
-  return { b64, hex, sha256, crc16, crc32, rnc2Unpack, rnc2Pack, forgeCrc, patchDisk, rnc1Unpack, rnc1Pack, patchDiskAga, makeZip };
+  return { b64, hex, sha256, crc16, crc32, rnc2Unpack, rnc2Pack, forgeCrc, patchDisk, makeZip };
 })();
 if (typeof module !== 'undefined') module.exports = CE50;
 
 </script>
 <script>
-const DATA = {"ce":{"name":"The Chaos Engine (ECS)","L":460324,"ulen":467768,"site":1470,"siteOrig":9788,"hk":503552,"newL":504616,"hunkBytes":514108,"boot":"SOfg8EH6//qR/AAHrwAkCMR88ADUvAAH8AAkQkP6AJ4wPADaJNlRyP/8JEIgCNGqASDRqgEm0aoBLNGqATLRqgF80aoB8NGqAvLRqgMK0aoDMNGqAzbRqgM80aoDTtGqA1QhQgXAILxgAAA2IAJYgDF8TvkEHCFABB5YgDG8TvkBcAABSQ4hgAFwAAFJEDG8TnEBcAABSRRYgDG8TvkBcAABSZIhgAFwAAFJlCZ4AgBOqwAgTN8PB051TnFgAAAOYAAB3GAAAuxgAAMySOf//kn6A0IQLQf8sCwAAmcoGUAAArA8AFZmBkZsAApgGLA8AFdmBmEAAUZgDLA8AFhmBkZUQmwABEpUZwobfAACCatgAAEgG3wAAQmrSmwABGYKYQABUjl8AAEABDAtCfQ5QAAQNACUbAAMNgJqAkRDtnwAIG4I4kKQQjtACfQwLQn2OUAAEjQAlGwADjYCagJEQ7Z8ACBuCOJCkEI7QAn2Te096EP6A0hF+gTUfmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHZRz/+2Qe0cNEP6Bg4wPACLIthRyP/8TrkAACY8TrkAAaZETrkAAMXOTrkAAEI4SfoCIEH6BeRD7Rw0MDwAiyLYUcj//DtsABAJ9DtsABIJ9k3tPehF+gQyfmM8mj1aAAJN7gB2Uc//9FNtCbphQkzff/9O+QAAJjxKbQzwaiBKLQy5ZhpCbQzwQm0M8kHtRyBhDkHtR5ZhCBt8AAEMuU51CKgABwBsZwYI6AAEAGxOdUn6AZ45bQn0AAw5bQn2AA5N7T3oQ/oCMn5jMtYy7gACTe4AdlHP//ROdRtBB/pI55CISfoBbCB5AAA22koo/9NqUFDsAAkMLAAZAAhialIsAAgMLAAZAAhmXlIsAAg2LRAeIC0MYGciIC0MYOGYK0AMYMC8DwAAAGfu4Zg7QBAeAC0ACEdpsENmLht8ACAH/WAmECwACEIsAAhKAGcasDwAGWUODC0AIAf9ZgxCLQf9YAYI7QAEB/pKKP/PalBQ7AAHDCwAGQAGYmpSLAAGDCwAGQAGZl5SLAAGNi0QRiAtDGRnIiAtDGThmCtADGTAvA8AAABn7uGYO0AQRgAtAAhH37BDZi4bfAAgB/1gJhAsAAZCLAAGSgBnGrA8ABllDgwtACAH/WYMQi0H/WAGCO0ABAf5TN8RCU75AAAFDggAAARnEkouAFhnDAjuAAIARU75AAFJ3ggAAAdnJgguAAUARWYYSnoARGYSCAAABmYMCO4AAgBsTvkAAUmyTvkAAUkWTvkAAUneSnoAIGcMCO4AAgBFTvkAAUmYTvkAAUnaAAAAAAAAAAAAAAAAAAAAAAAAAAA=","origSha":"219ff0065be8faf14e24586f63c033ba9a47571f724f884a22331f87ee2b30f4","outSha":"b5fd5ae73b28d316eca26995d9feca231a343b7b5c3ee47de03d68397172295b","kind":"ecs","buggySha":"2803cd255d2f9ec35a267328dca017f2c14db00a5522bdf88891e2f246266fbf","prev":["e9b6247d548dcf445530826ae76fd448f1e828dec4987bae74e46660e56a6ec8","d5f5c5a6ed4af0a5e3f20199a1fa73e74f0eb0bf122fa1bfe17067cb4683ada9","c0039b4206d2da62e96157db3065f22480457936361a8c7092de1bf2179dcb77","b402fdf1caac7c05006062ad44730f035e6e56e8769a9b1bd019a65d67efc875","e2192798afe558958b3c7be860e89c0fdf9c717683689c9290e218b837b2b05d","c84c268e85766ae48f0102132bd691e2859ce13247b0133ecd5bfdf05ad1ce24","a5fafa7167919dea78db9509c5d1b713ef5d8b7d54fb8a38e1095642515621c4","49cdf19a43e978fadde16a14814c89c8d8934b3809b40793ce0c303b28355311","014982fadbc1fe43a7a7d50b498b48e5d164c694cc1b99c82b748e8c6b18c47f","d512cf5456bddac4b5a1de9b43eee8c4516b73558a5906fb4a6a81999d76e60c","d2b57c80135a304fd78afe1757d7e0a2015b4d4d3d1462c9bbeb6352fe405cff","ce7c9d1deb37057fb206ec19925ebbde272e1bf5abf6bd29c27883f95d44000d","1ae87a16b488e08f36e30b8a027044217cbbb16dcdf595e02b3959e1e6ca2d35"],"ov":[[0,"600000362031392f342f3139393320617420","600000024bfafffadbfc0007af004e956026"],[239,"39","2d"],[245,"38","2c"],[500,"000b","000e"],[108,"00080000","000a0000"],[7294,"1d0a","24ea"],[116968,"1d0a","24ea"],[9996,"1d0a","24ea"],[10124,"1d0a","24ea"],[11010,"1d0a","24ea"],[13772,"1d0a","24ea"],[14212,"1d0a","24ea"],[14232,"1d0a","24ea"],[14252,"1d0a","24ea"],[14272,"1d0a","24ea"],[14336,"1d0a","24ea"],[14356,"1d0a","24ea"],[14376,"1d0a","24ea"],[14396,"1d0a","24ea"],[66696,"1d0a","24ea"],[116240,"1d0a","24ea"],[116286,"1d0a","24ea"],[7428,"1ce0","24c0"],[7434,"1ce0","24c0"],[7652,"1ce0","24c0"],[7896,"1ce0","24c0"],[7948,"1ce0","24c0"],[8300,"1ce0","24c0"],[8350,"1ce0","24c0"],[8356,"1ce0","24c0"],[13614,"00015c78","0001baf8"],[8840,"00b0","00e0"],[8858,"00b0","00e0"],[8866,"00b0","00e0"],[8910,"00b0","00e0"],[9640,"00b0","00e0"],[99254,"0090","00bc"],[98858,"04470058","0447006e"],[98870,"0440000be948","e948044000dc"],[116244,"3a14","49d4"],[116290,"3a14","49d4"],[116248,"571e","6ebe"],[116294,"571e","6ebe"],[7558,"0ef4","0f00"],[7660,"0ef4","0f00"],[13642,"323c74283b410998","223c000093a84e71"],[13658,"d2c1","d3c1"],[13672,"d2c1","d3c1"],[7898,"74027209216e1d0a1d0a216e3a143a14216e571e571e20de51c9ffeadcfc7400d0fc740051caffdc","740b720920de51c9fffcdcfc24c2d0fc24c251caffee4e714e714e714e714e714e714e714e714e71"],[8302,"74027009216e1d0a1d0a216e3a143a14216e571e571e20de51c8ffeadcfc7400d0fc740051caffdc","740b700920de51c8fffcdcfc24c2d0fc24c251caffee4e714e714e714e714e714e714e714e714e71"],[7482,"20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de","700c20d924db28de51c8fff84e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[7700,"232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24","700c232027222d2451c8fff84e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[8106,"c198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19c","3f01720ec198c19ac19c51c9fff8321f4e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[8664,"c198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19c","3f01720ec198c19ac19c51c9fff8321f4e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[8368,"2210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c1","3f02740e2210c280e28920c12212c280e28924c12214c280e28928c151caffe6341f4e7548e7604043f90000165427490084362d0fa648c37000102d0faa67220c0000dc64167200122d081dd0410c400100643ce148004000036016362d0fa248c3102d081ce1480040000306830000002a3280337cfffe000241e90004237c0001fffe0024237cffdffffe0028602604400100e1480040000322bcffdffffe33400004337cfffe000641e90008237c0001fffe00282248323c00e0740732c15489544151cafff84cdf02064e7507dffffe00e0000000e2000000e4000000e6000000e8000000ea000000ec000000ee000000f0000000f200000100520000920034009400cc01080002010a0002010200004e714e714e714e714e714e714e71"],[7954,"2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c","3f01720e2010d1982012d19a2014d19c51c9fff2321f6078422d10d648e7c0c041f90000168043fa0244701020d951c8fffc323c0180701f30c14258544151c8fff820fc21e1fffe20fc0096010020fcfffffffe4cdf03034e754e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[272,"422d10d6","61001e18"],[14276,"362d0fa648c3102d0faa6612102d081c362d0fa648c306830000002a6004d02d081d10805888","6100e90e4e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[304,"00001654","00001854"],[14406,"000008b8","00001684"],[14648,"000008f8","000016c4"],[458190,"3701","2b01"],[458208,"3882","2c82"],[458212,"00c1","20c1"],[458250,"3903fffe","008a0000"]]},"aga":{"kind":"aga","name":"The Chaos Engine (AGA)","boot":"QqdI54DgQfr/+JH8AAhvEEP6ACpF+QAeAAAwPABjJNlRyP/8Q+gFoiK8AB4AAEPoADgvSQAQTN8HAU51SOf//kn6AXwQLQgOsCwAAmcQGUAAArA8AFhmBkZUQmwABEpUZwobfAACCpVgAAEgG3wAAQqVSmwABGYKYQABGjl8AAEABDAtCt45QAAKNACUbAAGNgJqAkRDtnwAIG4I4kKQQjtACt4wLQrgOUAADDQAlGwACDYCagJEQ7Z8ACBuCOJCkEI7QArgTe0/OEP6A3BF+gT8fmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHdRz/+2Qe0dNEP6BjYwPACLIthRyP/8TrkAADr0TrkAAbYgTrkAANUCTrkAAFRkSfoAckH6BgxD7R00MDwAiyLYUcj//DtsAAoK3jtsAAwK4E3tPzhF+gRafmM8mj1aAAJN7gB3Uc//9FNtCqRhCkzff/9O+QAAOvRJ+gAoOW0K3gAGOW0K4AAITe0/OEP6ApJ+YzLWMu4AAk3uAHdRz//0TnUAAAAAAAAAAAAAAAAAAA==","rncOff":2164,"baseLen":552720,"bootLen":460,"site":1440,"siteOrig":10368,"room":84992,"origSha":"0c42ad540f7cfb6e3aa4a2b034182fd3a5987e0316ba2fa478586adfb8bca6f5","outSha":"d874b95978362145d2ebbcd03fe65d3120d4012347d22b2307af097392d3a1de"}};
-const VARIANTS = [DATA.ce, DATA.aga];
+const DATA = {"ce":{"name":"The Chaos Engine (ECS)","L":460324,"ulen":467768,"site":1470,"siteOrig":9788,"hk":503552,"newL":504616,"hunkBytes":514108,"boot":"SOfg8EH6//qR/AAHrwAkCMR88ADUvAAH8AAkQkP6AJ4wPADaJNlRyP/8JEIgCNGqASDRqgEm0aoBLNGqATLRqgF80aoB8NGqAvLRqgMK0aoDMNGqAzbRqgM80aoDTtGqA1QhQgXAILxgAAA2IAJYgDF8TvkEHCFABB5YgDG8TvkBcAABSQ4hgAFwAAFJEDG8TnEBcAABSRRYgDG8TvkBcAABSZIhgAFwAAFJlCZ4AgBOqwAgTN8PB051TnFgAAAOYAAB3GAAAuxgAAMySOf//kn6A0IQLQf8sCwAAmcoGUAAArA8AFZmBkZsAApgGLA8AFdmBmEAAUZgDLA8AFhmBkZUQmwABEpUZwobfAACCatgAAEgG3wAAQmrSmwABGYKYQABUjl8AAEABDAtCfQ5QAAQNACUbAAMNgJqAkRDtnwAIG4I4kKQQjtACfQwLQn2OUAAEjQAlGwADjYCagJEQ7Z8ACBuCOJCkEI7QAn2Te096EP6A0hF+gTUfmMwFjIuAAI0wDTBCC4ABwBsZzA0AJRRNgJqAkRDtnwAIG4gOAGYaQACNgRqAkRDtnwAIG4O4kLiRJBCkkQ8gD1BAAJYiU3uAHZRz/+2Qe0cNEP6Bg4wPACLIthRyP/8TrkAACY8TrkAAaZETrkAAMXOTrkAAEI4SfoCIEH6BeRD7Rw0MDwAiyLYUcj//DtsABAJ9DtsABIJ9k3tPehF+gQyfmM8mj1aAAJN7gB2Uc//9FNtCbphQkzff/9O+QAAJjxKbQzwaiBKLQy5ZhpCbQzwQm0M8kHtRyBhDkHtR5ZhCBt8AAEMuU51CKgABwBsZwYI6AAEAGxOdUn6AZ45bQn0AAw5bQn2AA5N7T3oQ/oCMn5jMtYy7gACTe4AdlHP//ROdRtBB/pI55CISfoBbCB5AAA22koo/9NqUFDsAAkMLAAZAAhialIsAAgMLAAZAAhmXlIsAAg2LRAeIC0MYGciIC0MYOGYK0AMYMC8DwAAAGfu4Zg7QBAeAC0ACEdpsENmLht8ACAH/WAmECwACEIsAAhKAGcasDwAGWUODC0AIAf9ZgxCLQf9YAYI7QAEB/pKKP/PalBQ7AAHDCwAGQAGYmpSLAAGDCwAGQAGZl5SLAAGNi0QRiAtDGRnIiAtDGThmCtADGTAvA8AAABn7uGYO0AQRgAtAAhH37BDZi4bfAAgB/1gJhAsAAZCLAAGSgBnGrA8ABllDgwtACAH/WYMQi0H/WAGCO0ABAf5TN8RCU75AAAFDggAAARnEkouAFhnDAjuAAIARU75AAFJ3ggAAAdnJgguAAUARWYYSnoARGYSCAAABmYMCO4AAgBsTvkAAUmyTvkAAUkWTvkAAUneSnoAIGcMCO4AAgBFTvkAAUmYTvkAAUnaAAAAAAAAAAAAAAAAAAAAAAAAAAA=","origSha":"219ff0065be8faf14e24586f63c033ba9a47571f724f884a22331f87ee2b30f4","outSha":"b5fd5ae73b28d316eca26995d9feca231a343b7b5c3ee47de03d68397172295b","kind":"ecs","buggySha":"2803cd255d2f9ec35a267328dca017f2c14db00a5522bdf88891e2f246266fbf","prev":["e9b6247d548dcf445530826ae76fd448f1e828dec4987bae74e46660e56a6ec8","d5f5c5a6ed4af0a5e3f20199a1fa73e74f0eb0bf122fa1bfe17067cb4683ada9","c0039b4206d2da62e96157db3065f22480457936361a8c7092de1bf2179dcb77","b402fdf1caac7c05006062ad44730f035e6e56e8769a9b1bd019a65d67efc875","e2192798afe558958b3c7be860e89c0fdf9c717683689c9290e218b837b2b05d","c84c268e85766ae48f0102132bd691e2859ce13247b0133ecd5bfdf05ad1ce24","a5fafa7167919dea78db9509c5d1b713ef5d8b7d54fb8a38e1095642515621c4","49cdf19a43e978fadde16a14814c89c8d8934b3809b40793ce0c303b28355311","014982fadbc1fe43a7a7d50b498b48e5d164c694cc1b99c82b748e8c6b18c47f","d512cf5456bddac4b5a1de9b43eee8c4516b73558a5906fb4a6a81999d76e60c","d2b57c80135a304fd78afe1757d7e0a2015b4d4d3d1462c9bbeb6352fe405cff","ce7c9d1deb37057fb206ec19925ebbde272e1bf5abf6bd29c27883f95d44000d","1ae87a16b488e08f36e30b8a027044217cbbb16dcdf595e02b3959e1e6ca2d35"],"ov":[[0,"600000362031392f342f3139393320617420","600000024bfafffadbfc0007af004e956026"],[239,"39","2d"],[245,"38","2c"],[500,"000b","000e"],[108,"00080000","000a0000"],[7294,"1d0a","24ea"],[116968,"1d0a","24ea"],[9996,"1d0a","24ea"],[10124,"1d0a","24ea"],[11010,"1d0a","24ea"],[13772,"1d0a","24ea"],[14212,"1d0a","24ea"],[14232,"1d0a","24ea"],[14252,"1d0a","24ea"],[14272,"1d0a","24ea"],[14336,"1d0a","24ea"],[14356,"1d0a","24ea"],[14376,"1d0a","24ea"],[14396,"1d0a","24ea"],[66696,"1d0a","24ea"],[116240,"1d0a","24ea"],[116286,"1d0a","24ea"],[7428,"1ce0","24c0"],[7434,"1ce0","24c0"],[7652,"1ce0","24c0"],[7896,"1ce0","24c0"],[7948,"1ce0","24c0"],[8300,"1ce0","24c0"],[8350,"1ce0","24c0"],[8356,"1ce0","24c0"],[13614,"00015c78","0001baf8"],[8840,"00b0","00e0"],[8858,"00b0","00e0"],[8866,"00b0","00e0"],[8910,"00b0","00e0"],[9640,"00b0","00e0"],[99254,"0090","00bc"],[98858,"04470058","0447006e"],[98870,"0440000be948","e948044000dc"],[116244,"3a14","49d4"],[116290,"3a14","49d4"],[116248,"571e","6ebe"],[116294,"571e","6ebe"],[7558,"0ef4","0f00"],[7660,"0ef4","0f00"],[13642,"323c74283b410998","223c000093a84e71"],[13658,"d2c1","d3c1"],[13672,"d2c1","d3c1"],[7898,"74027209216e1d0a1d0a216e3a143a14216e571e571e20de51c9ffeadcfc7400d0fc740051caffdc","740b720920de51c9fffcdcfc24c2d0fc24c251caffee4e714e714e714e714e714e714e714e714e71"],[8302,"74027009216e1d0a1d0a216e3a143a14216e571e571e20de51c8ffeadcfc7400d0fc740051caffdc","740b700920de51c8fffcdcfc24c2d0fc24c251caffee4e714e714e714e714e714e714e714e714e71"],[7482,"20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de20d924db28de","700c20d924db28de51c8fff84e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[7700,"232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24232027222d24","700c232027222d2451c8fff84e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[8106,"c198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19c","3f01720ec198c19ac19c51c9fff8321f4e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[8664,"c198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19cc198c19ac19c","3f01720ec198c19ac19c51c9fff8321f4e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[8368,"2210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c12210c280e28920c12212c280e28924c12214c280e28928c1","3f02740e2210c280e28920c12212c280e28924c12214c280e28928c151caffe6341f4e7548e7604043f90000165427490084362d0fa648c37000102d0faa67220c0000dc64167200122d081dd0410c400100643ce148004000036016362d0fa248c3102d081ce1480040000306830000002a3280337cfffe000241e90004237c0001fffe0024237cffdffffe0028602604400100e1480040000322bcffdffffe33400004337cfffe000641e90008237c0001fffe00282248323c00e0740732c15489544151cafff84cdf02064e7507dffffe00e0000000e2000000e4000000e6000000e8000000ea000000ec000000ee000000f0000000f200000100520000920034009400cc01080002010a0002010200004e714e714e714e714e714e714e71"],[7954,"2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c2010d1982012d19a2014d19c","3f01720e2010d1982012d19a2014d19c51c9fff2321f6078422d10d648e7c0c041f90000168043fa0244701020d951c8fffc323c0180701f30c14258544151c8fff820fc21e1fffe20fc0096010020fcfffffffe4cdf03034e754e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[272,"422d10d6","61001e18"],[14276,"362d0fa648c3102d0faa6612102d081c362d0fa648c306830000002a6004d02d081d10805888","6100e90e4e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e714e71"],[304,"00001654","00001854"],[14406,"000008b8","00001684"],[14648,"000008f8","000016c4"],[458190,"3701","2b01"],[458208,"3882","2c82"],[458212,"00c1","20c1"],[458250,"3903fffe","008a0000"]]}};
+const VARIANTS = [DATA.ce];
 const $ = id => document.getElementById(id);
 let entries = [], matches = [], skipped = [];
 let lastFull = null;
@@ -581,10 +427,10 @@ function render() {
   for (const m of matches) {
     const where = `<code>${m.e.path}</code>`, sl = m.sl ? `${m.sl.name}${m.sl.text ? ' (' + m.sl.text + ')' : ''}` : 'slave file not found next to it';
     if (m.status === 'ok') { html += item('ok', m.v.name + ' &mdash; ready to patch', `${where}<br>Slave: ${sl}.`); usable++; m.usable = true; }
-    else if (m.sha === m.v.buggySha) html += item('bad', 'Patched with the old, faulty version', `${where}<br>This <code>Disk.1</code> was made by an earlier version of this page that could crash with an Access Fault. Use your original game folder and patch it again.`);
+    else if (m.v && m.sha === m.v.buggySha) html += item('bad', 'Patched with the old, faulty version', `${where}<br>This <code>Disk.1</code> was made by an earlier version of this page that could crash with an Access Fault. Use your original game folder and patch it again.`);
     else if (m.status === 'patched' && m.sha !== m.v.outSha) html += item('bad', 'Patched with an older version', `${where}<br>This <code>Disk.1</code> was made by an earlier version of this page. Use your original game folder and patch it again to get the latest fixes.`);
     else if (m.status === 'patched') html += item('warn', 'Already patched', `${where}<br>This <code>Disk.1</code> already contains the 50&nbsp;fps patch. Use your original game folder.`);
-    else html += item('bad', 'Unsupported version', `${where}<br>This <code>Disk.1</code> is not the one I know (fingerprint <code>${m.sha.slice(0, 16)}</code>). Supported: the ECS game or the AGA game (RawDIC images) from the WHDLoad install with slave 2.1.`);
+    else html += item('bad', 'Unsupported version', `${where}<br>This <code>Disk.1</code> is not the one I know (fingerprint <code>${m.sha.slice(0, 16)}</code>). Supported: the ECS game from the WHDLoad install with slave 2.1.`);
   }
   if (skipped.length) html += item('warn', skipped.length + ' item' + (skipped.length > 1 ? 's' : '') + ' could not be read', 'Your browser could not read: <code>' + skipped.slice(0, 6).map(s => s.replace(/</g, '&lt;')).join('</code>, <code>') + (skipped.length > 6 ? '</code> &hellip;' : '</code>') + '. They will be missing from the complete ZIP. If any of them belongs to the game, click the box and choose the folder instead of dropping it.');
   res.innerHTML = html;
@@ -622,12 +468,12 @@ async function make() {
   const m = matches.find(x => x.usable); if (!m) return;
   out.innerHTML = item('ok', 'Patching&hellip;', '<span id="prog">Unpacking the game program&hellip;</span>');
   let patched;
-  const ovsOn = m.v.kind !== 'aga' && $('ovs').checked;   // ECS only; on by default
+  const ovsOn = $('ovs').checked;   // on by default
   try {
-    patched = await (m.v.kind === 'aga' ? CE50.patchDiskAga : CE50.patchDisk)(await m.e.read(), m.v, f => { const el = $('prog'); if (el) el.textContent = 'Packing the patched game program&hellip; '.replace('&hellip;', '...') + Math.round(f * 100) + '%'; }, { overscan: ovsOn });
+    patched = await CE50.patchDisk(await m.e.read(), m.v, f => { const el = $('prog'); if (el) el.textContent = 'Packing the patched game program&hellip; '.replace('&hellip;', '...') + Math.round(f * 100) + '%'; }, { overscan: ovsOn });
   } catch (err) { out.innerHTML = item('bad', 'Could not patch', String(err.message || err)); btn.disabled = false; return; }
   const slaves = new Map();
-  if (m.v.kind !== 'aga') {
+  {
     for (const e of entries) {
       if (dirOf(e.path) !== m.dir || !lc(e.path).endsWith('.slave') || e.size >= 100000) continue;
       const s = patchSlave(await e.read(), ovsOn);
@@ -645,7 +491,7 @@ async function make() {
     full.push({ path: top + '/' + rel, data }); total += data.length;
   }
   lastFull = full;
-  const readme = new TextEncoder().encode(['The Chaos Engine 50 fps patch', '=============================', 'This ZIP contains your complete game folder with the 50 fps patch already applied (Disk.1' + (slaves.size ? ' and the slave' : ' only') + ' changed).', 'Copy the game folder to your Amiga (replace the old one; keep a backup first).', 'Needs 2 MB chip RAM (a stock A1200 is fine). In game, F9 switches the smoothing on and off (on by default).' + (m.v.kind === 'aga' ? '' : ' F8 finishes the current level.\r\nTwo buttons: button 1 shoots, button 2 uses the special, hold button 2 for about 1 second to switch specials. F7 switches to classic one-button controls and back.') + '', ''].join('\r\n'));
+  const readme = new TextEncoder().encode(['The Chaos Engine 50 fps patch', '=============================', 'This ZIP contains your complete game folder with the 50 fps patch already applied (Disk.1' + (slaves.size ? ' and the slave' : ' only') + ' changed).', 'Copy the game folder to your Amiga (replace the old one; keep a backup first).', 'Needs 2 MB chip RAM (a stock A1200 is fine). In game, F9 switches the smoothing on and off (on by default).' + (' F8 finishes the current level.\r\nTwo buttons: button 1 shoots, button 2 uses the special, hold button 2 for about 1 second to switch specials. F7 switches to classic one-button controls and back.') + '', ''].join('\r\n'));
   const blob = CE50.makeZip([...full, { path: 'README_50fps.txt', data: readme }]);
   const changed = [{ path: top + '/' + base(m.e.path), data: patched }, ...[...slaves].map(([e, data]) => ({ path: top + '/' + base(e.path), data }))];
   const u = URL.createObjectURL(blob), uD = URL.createObjectURL(CE50.makeZip(changed));
@@ -653,7 +499,7 @@ async function make() {
     <p>${full.length} files (${fmtMB(total)}) in a ZIP. Unpack it and copy the game folder to your Amiga, replacing the old one. Keep a backup of the original first.</p>
     <div class="row"><a class="btn" style="text-decoration:none" href="${u}" download="${top}_50fps.zip">Download complete game folder (ZIP)</a></div>
     <details><summary>Other downloads</summary><div class="row"><a class="btn ghost" style="text-decoration:none" href="${uD}" download="ChaosEngine_50fps_changed_files.zip">Changed files only (ZIP)</a></div></details>
-    <p style="margin-top:10px">In game: <kbd>F9</kbd> turns the smoothing on/off.${m.v.kind === 'aga' ? '' : ' <kbd>F8</kbd> finishes the current level (cheat key). Joystick button 1 shoots; button 2 uses the special, hold it for about a second to switch specials. <kbd>F7</kbd> switches to the classic one-button controls.'}</p></div>`;
+    <p style="margin-top:10px">In game: <kbd>F9</kbd> turns the smoothing on/off.${' <kbd>F8</kbd> finishes the current level (cheat key). Joystick button 1 shoots; button 2 uses the special, hold it for about a second to switch specials. <kbd>F7</kbd> switches to the classic one-button controls.'}</p></div>`;
   btn.disabled = false;
 }
 
