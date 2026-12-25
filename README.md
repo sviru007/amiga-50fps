@@ -15,10 +15,11 @@ Smooth, interpolated **50 fps** motion for classic Amiga games running under WHD
 | Wings of Death | [**Open patcher**](https://sviru007.github.io/amiga-50fps/wings-of-death.html) | WHDLoad install 1.03; needs an AGA Amiga with a 68020+ CPU and 2 MB chip | tested on real A1200/68060; all seven stages run in an emulator |
 | Dragon Spirit | [**Open patcher**](https://sviru007.github.io/amiga-50fps/dragon-spirit.html) | WHDLoad install 1.3; needs an AGA Amiga with a 68020+ CPU and 2 MB chip | emulator-tested; real hardware not yet |
 | Risky Woods | [**Open patcher**](https://sviru007.github.io/amiga-50fps/risky-woods.html) | WHDLoad install 1.2; made for an A1200 with fast RAM and 2 MB chip | tested on a real A1200 |
+| Truxton (Sega Mega Drive conversion) | [**Open patcher**](https://sviru007.github.io/amiga-50fps/truxton.html) | your own Mega Drive / Genesis ROM; needs an AGA Amiga with a 68020+ CPU, 2 MB chip, 4 MB fast and WHDLoad | tested on real A1200/68060; standard 68EC020 in an emulator |
 
 ## Layout
 
-Each game page is one self-contained HTML file (`cannon-fodder.html`, `chaos-engine.html`, `swiv.html`, `xenon2.html`, `lethal-xcess.html`, `wings-of-death.html`, `dragon-spirit.html`, `risky-woods.html`; patch code and logic included, readable, no external requests). No game data must be committed (see `.gitignore`).
+Each game page is one self-contained HTML file (`cannon-fodder.html`, `chaos-engine.html`, `swiv.html`, `xenon2.html`, `lethal-xcess.html`, `wings-of-death.html`, `dragon-spirit.html`, `risky-woods.html`, `truxton.html`; patch code and logic included, readable, no external requests). No game data must be committed (see `.gitignore`).
 
 ## Disclaimer
 
