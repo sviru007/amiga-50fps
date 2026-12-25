@@ -8,28 +8,28 @@
   :root { --bg:#f6f4ef; --card:#ffffff; --ink:#1d1b16; --mute:#6b665b; --line:#dcd7ca; --accent:#c4501b; --accent2:#9a3c12; --ok:#1f7a3d; --warn:#a15c00; --bad:#b3261e; --okbg:#e6f4ea; --warnbg:#fff4e0; --badbg:#fdecea; }
   @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --card:#211e17; --ink:#efeadc; --mute:#a39d8d; --line:#3a3528; --accent:#e8743b; --accent2:#ff9a66; --ok:#6fcf8c; --warn:#f0b35a; --bad:#ff8a80; --okbg:#173222; --warnbg:#38290f; --badbg:#3a1a17; } }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 28px 16px 60px; }
-  h1 { font-size: 1.7rem; margin: 0 0 4px; letter-spacing: -.01em; }
-  .sub { color: var(--mute); margin: 0 0 22px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 16px 0; }
-  ol.steps { margin: 6px 0 0; padding-left: 22px; } ol.steps li { margin: 6px 0; }
-  #drop { border: 2px dashed var(--line); border-radius: 14px; padding: 34px 16px; text-align: center; background: var(--card); transition: .15s; cursor: pointer; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px 16px 30px; }
+  h1 { font-size: 1.45rem; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: var(--mute); margin: 0 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 16px; margin: 10px 0; }
+  ol.steps { margin: 4px 0 0; padding-left: 20px; } ol.steps li { margin: 2px 0; }
+  #drop { border: 2px dashed var(--line); border-radius: 12px; padding: 20px 16px; text-align: center; background: var(--card); transition: .15s; cursor: pointer; }
   #drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
-  #drop b { font-size: 1.1rem; } #drop small { display:block; color: var(--mute); margin-top: 6px; }
-  .btn { appearance: none; border: 0; border-radius: 10px; padding: 12px 20px; font: inherit; font-weight: 650; background: var(--accent); color: #fff; cursor: pointer; }
+  #drop b { font-size: 1.15em; } #drop small { display:block; color: var(--mute); margin-top: 6px; }
+  .btn { appearance: none; border: 0; border-radius: 10px; padding: 9px 18px; font: inherit; font-weight: 650; background: var(--accent); color: #fff; cursor: pointer; }
   .btn:hover { background: var(--accent2); } .btn:disabled { opacity: .45; cursor: not-allowed; }
-  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 8px 14px; font-weight: 600; }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 5px 12px; font-weight: 600; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top: 10px; }
-  .item { border-radius: 10px; padding: 10px 14px; margin: 8px 0; border: 1px solid var(--line); }
+  .item { border-radius: 10px; padding: 7px 14px; margin: 8px 0; border: 1px solid var(--line); }
   .item.ok { background: var(--okbg); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
   .item.warn { background: var(--warnbg); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
   .item.bad { background: var(--badbg); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
-  .item h3 { margin: 0 0 2px; font-size: 1rem; } .item p { margin: 2px 0; color: var(--mute); font-size: .93rem; }
+  .item h3 { margin: 0 0 1px; font-size: 1em; } .item p { margin: 2px 0; color: var(--mute); font-size: 1em; }
   .item code, code { font: .85em ui-monospace,Consolas,monospace; background: color-mix(in srgb, var(--mute) 14%, transparent); padding: 1px 5px; border-radius: 5px; word-break: break-all; }
-  details { margin: 10px 0; } summary { cursor: pointer; font-weight: 600; } details p, details li { color: var(--mute); }
+  details { margin: 10px 0; } summary { cursor: pointer; font-weight: 600; } details p, details li { color: color-mix(in srgb, var(--ink) 82%, var(--mute)); } details p { margin: 6px 0; } details ul { margin: 6px 0; padding-left: 20px; } details li { margin: 2px 0; }
   .hidden { display: none; } a { color: var(--accent); }
-  footer { color: var(--mute); font-size: .85rem; margin-top: 26px; }
+  footer { color: var(--mute); font-size: .9em; margin-top: 14px; }
   kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:0 6px; font: .9em ui-monospace,Consolas,monospace; }
 </style>
 </head>
@@ -46,7 +46,7 @@
       <li>Click <b>Make 50&nbsp;fps version</b>.</li>
       <li>Download the ZIP. It contains your <b>complete game folder</b> with the patch already in place. Unpack it and copy the folder to your Amiga (replace the old one; keep a backup first).</li>
     </ol>
-    <p style="margin:10px 0 0;color:var(--mute);font-size:.93rem">Everything happens inside this page. Your files are never uploaded anywhere, and the page works offline.</p>
+    <p style="margin:10px 0 0;color:var(--mute);font-size:1em">Everything happens inside this page. Your files are never uploaded anywhere, and the page works offline.</p>
   </div>
 
   <div id="drop" tabindex="0" role="button" aria-label="Drop your game folder here">
