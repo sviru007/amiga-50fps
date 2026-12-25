@@ -9,28 +9,28 @@
   :root { --bg:#f6f4ef; --card:#ffffff; --ink:#1d1b16; --mute:#6b665b; --line:#dcd7ca; --accent:#c4501b; --accent2:#9a3c12; --ok:#1f7a3d; --warn:#a15c00; --okbg:#e6f4ea; --warnbg:#fff4e0; }
   @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --card:#211e17; --ink:#efeadc; --mute:#a39d8d; --line:#3a3528; --accent:#e8743b; --accent2:#ff9a66; --ok:#6fcf8c; --warn:#f0b35a; --okbg:#173222; --warnbg:#38290f; } }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { max-width: 900px; margin: 0 auto; padding: 30px 16px 60px; }
-  h1 { font-size: 1.9rem; margin: 0 0 6px; letter-spacing: -.01em; }
-  h2 { font-size: 1.25rem; margin: 30px 0 10px; }
-  .sub { color: var(--mute); margin: 0 0 22px; font-size: 1.05rem; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 14px 0; }
-  .game { display: grid; grid-template-columns: 1fr auto; gap: 8px 18px; align-items: start; }
-  .game h3 { margin: 0; font-size: 1.15rem; }
-  .game p { margin: 6px 0 0; color: var(--mute); font-size: .95rem; }
-  .game .meta { font-size: .85rem; color: var(--mute); margin-top: 8px; }
-  .tag { display:inline-block; font-size:.75rem; font-weight:650; border-radius: 999px; padding: 1px 9px; margin-right: 6px; border:1px solid var(--line); }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 18px 16px 30px; }
+  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -.01em; }
+  h2 { font-size: 17px; margin: 18px 0 6px; }
+  .sub { color: var(--mute); margin: 0 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 16px; margin: 8px 0; }
+  .game { display: grid; grid-template-columns: 1fr auto; gap: 6px 18px; align-items: center; }
+  .game h3 { margin: 0; font-size: 16px; }
+  .game p { margin: 2px 0 0; color: color-mix(in srgb, var(--ink) 82%, var(--mute)); }
+  .game .meta { font-size: 13px; color: var(--mute); margin-top: 4px; }
+  .tag { display:inline-block; font-size:12px; font-weight:650; border-radius: 999px; padding: 1px 9px; margin-right: 6px; border:1px solid var(--line); }
   .tag.ok { background: var(--okbg); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
   .tag.warn { background: var(--warnbg); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
-  .btn { display:inline-block; text-decoration:none; border-radius: 10px; padding: 10px 18px; font-weight: 650; background: var(--accent); color: #fff; white-space: nowrap; }
+  .btn { display:inline-block; text-decoration:none; border-radius: 10px; padding: 7px 15px; font-weight: 650; background: var(--accent); color: #fff; white-space: nowrap; }
   .btn:hover { background: var(--accent2); }
   @media (max-width: 640px) { .game { grid-template-columns: 1fr; } }
   code, kbd { font: .88em ui-monospace,Consolas,monospace; background: color-mix(in srgb, var(--mute) 14%, transparent); padding: 1px 5px; border-radius: 5px; }
   kbd { border:1px solid var(--line); border-bottom-width:2px; background:none; }
   a { color: var(--accent); }
-  table { border-collapse: collapse; width: 100%; font-size: .93rem; } th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; } th { color: var(--mute); font-weight: 600; }
-  footer { color: var(--mute); font-size: .85rem; margin-top: 30px; }
-  ul { margin: 6px 0; padding-left: 22px; } li { margin: 4px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; } th, td { text-align: left; padding: 4px 10px; border-bottom: 1px solid var(--line); vertical-align: top; } th { color: var(--mute); font-weight: 600; }
+  footer { color: var(--mute); font-size: 13px; margin-top: 16px; }
+  ul, ol { margin: 4px 0; padding-left: 20px; } li { margin: 2px 0; }
 </style>
 </head>
 <body>
@@ -45,7 +45,7 @@
       <li>Drop your own WHDLoad game folder on the page. Everything runs in your browser; nothing is uploaded and the page works offline.</li>
       <li>Download the ZIP with your complete game folder, patched. Copy it to your Amiga (keep a backup of the original).</li>
     </ol>
-    <p style="margin:8px 0 0;color:var(--mute);font-size:.93rem">These pages contain <b>only the patch, no game data</b>. You need your own legal copy of each game and its WHDLoad install.</p>
+    <p style="margin:8px 0 0;color:var(--mute);font-size:1em">These pages contain <b>only the patch, no game data</b>. You need your own legal copy of each game and its WHDLoad install.</p>
   </div>
 
   <h2>Games</h2>
@@ -126,7 +126,7 @@
     <div>
       <h3>Risky Woods</h3>
       <p>The hero, enemies and weapons move at 50 pictures a second instead of 25, and jumping responds at once: no more waiting after each landing, and the second button jumps too. The game speed stays the same.</p>
-      <div class="meta"><span class="tag">tested on a real A1200</span> WHDLoad install 1.2 &middot; made for an A1200 with fast RAM and 2&nbsp;MB chip RAM &middot; <a href="https://www.whdload.de/games/RiskyWoods.html" target="_blank" rel="noopener">WHDLoad page</a></div>
+      <div class="meta"><span class="tag ok">tested on real A1200</span> WHDLoad install 1.2 &middot; made for an A1200 with fast RAM and 2&nbsp;MB chip RAM &middot; <a href="https://www.whdload.de/games/RiskyWoods.html" target="_blank" rel="noopener">WHDLoad page</a></div>
     </div>
     <a class="btn" href="risky-woods.html">Patch page</a>
   </div>
@@ -155,7 +155,7 @@
       <tr><td>Dragon Spirit</td><td>Copperline emulator (A1200 with 4&nbsp;MB fast; 68060)</td><td>All nine levels flown by a robot player with an earlier build, two of them not to the very end. Not yet tested on real hardware</td></tr>
       <tr><td>Risky Woods</td><td>Real A1200; Copperline emulator (A1200 with 4&nbsp;MB fast; WHDLoad checks on a 68060)</td><td>Stage 1, the start of stages 2 and 4 and the first boss. Later stages untested</td></tr>
     </table>
-    <p style="color:var(--mute);font-size:.9rem;margin:10px 0 0">Reports from real hardware are very welcome (please open an issue and include the game, slave version and machine).</p>
+    <p style="color:var(--mute);font-size:1em;margin:10px 0 0">Reports from real hardware are very welcome (please open an issue and include the game, slave version and machine).</p>
   </div>
 
   <footer>
