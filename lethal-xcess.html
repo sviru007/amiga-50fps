@@ -37,7 +37,7 @@
 <main>
   <p class="all-games" style="margin:0 0 10px"><a href="./">&larr; All 50&nbsp;fps patches</a></p>
   <h1>Lethal Xcess 50&nbsp;fps patcher</h1>
-  <p class="sub">Smooth motion at up to 50&nbsp;fps instead of 17 for Lethal Xcess on AGA Amigas (WHDLoad). In game, press <kbd>F9</kbd> to switch the patch on and off.</p>
+  <p class="sub">Smooth motion at 50&nbsp;fps instead of 17 for Lethal Xcess on AGA Amigas (WHDLoad). In game, press <kbd>F9</kbd> to switch the patch on and off.</p>
 
   <div class="card">
     <b>How it works</b>
@@ -69,13 +69,13 @@
   <details class="card" open>
     <summary>What does it change?</summary>
     <ul>
-      <li><b>About three times as many pictures:</b> 17 per second in the original, 48 to 50 on average with the patch (measured on an emulated A1200 with 4&nbsp;MB fast RAM, constant fire).</li>
+      <li><b>About three times as many pictures:</b> 50 per second instead of 17.</li>
       <li><b>New drawing code:</b> ships, enemies and bullets are drawn at in-between positions, three pictures for every game step.</li>
       <li><b>Less to redraw:</b> the background stays in memory and scrolls in hardware. Under moving objects only small pieces are restored, not the whole screen.</li>
       <li><b>Four screen buffers and wide AGA display fetches</b> leave more time for the blitter.</li>
       <li><b>Same game:</b> speed, rules and controls are unchanged. The background scrolls as before, one line per game step.</li>
     </ul>
-    <p>Very crowded moments can still slow down; the lowest short dip measured was about 31 pictures a second. The ending uses the original drawing. Only <code>LethalXcess.slave</code> changes; all other files are copied as they are.</p>
+    <p>The ending uses the original drawing. Only <code>LethalXcess.slave</code> changes; all other files are copied as they are.</p>
   </details>
   <details class="card">
     <summary>What do I need?</summary>

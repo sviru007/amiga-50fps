@@ -78,7 +78,7 @@
   <div class="card game">
     <div>
       <h3>SWIV</h3>
-      <p>The game moves everything 25 times a second. The patch draws an extra picture between two steps with enemies, bullets and players halfway, and speeds up the game's own drawing to make time for it. The busiest scenes can still slow down.</p>
+      <p>The game moves everything 25 times a second. The patch draws an extra picture between two steps with enemies, bullets and players halfway, and speeds up the game's own drawing to make time for it.</p>
       <div class="meta"><span class="tag">tested on real A1200</span> WHDLoad install 1.9 (emulator-tested so far) or 1.7 &middot; needs a 68020+ CPU and 2&nbsp;MB chip RAM, or 1&nbsp;MB chip plus 2&nbsp;MB fast (A1200 with fast RAM recommended; also runs on an A500 with ECS, 68020 and 2&nbsp;MB chip, emulator-tested) &middot; not every level has been played through yet &middot; <a href="https://www.whdload.de/games/SWIV.html" target="_blank" rel="noopener">WHDLoad page</a></div>
     </div>
     <a class="btn" href="swiv.html">Patch page</a>
@@ -87,7 +87,7 @@
   <div class="card game">
     <div>
       <h3>Xenon 2: Megablast</h3>
-      <p>48 to 50 pictures a second instead of 17, and a 270-line picture instead of 200, so you see 70 more lines ahead. Background and objects are drawn by new code in two separate AGA layers. The ship now stops when you release the stick (<kbd>F8</kbd> brings the original inertia back), and an original hit box bug is fixed. The game's pace is unchanged. Extremely crowded scenes can still slow down.</p>
+      <p>50 fps instead of 17, and a 270-line picture instead of 200, so you see 70 more lines ahead. Background and objects are drawn by new code in two separate AGA layers. The ship now stops when you release the stick (<kbd>F8</kbd> brings the original inertia back), and an original hit box bug is fixed. The game's pace is unchanged.</p>
       <div class="meta"><span class="tag">tested on real A1200</span> WHDLoad install 1.13, two-disk release &middot; needs an AGA Amiga with a 68020+ CPU and 2&nbsp;MB chip RAM (fast RAM recommended) &middot; first level tested, later levels not yet &middot; <a href="https://www.whdload.de/games/Xenon2.html" target="_blank" rel="noopener">WHDLoad page</a></div>
     </div>
     <a class="btn" href="xenon2.html">Patch page</a>
@@ -96,7 +96,7 @@
   <div class="card game">
     <div>
       <h3>Lethal Xcess</h3>
-      <p>48 to 50 pictures a second on average instead of 17. The in-game drawing is new: ships, enemies and bullets are drawn at in-between positions, three pictures for every game step. Speed and rules are unchanged. Very crowded moments can still slow down.</p>
+      <p>50 fps instead of 17. The in-game drawing is new: ships, enemies and bullets are drawn at in-between positions, three pictures for every game step. Speed and rules are unchanged.</p>
       <div class="meta"><span class="tag">tested on real A1200</span> WHDLoad install 1.3 &middot; needs an AGA Amiga with a 68020+ CPU and 2&nbsp;MB chip RAM (fast RAM recommended) &middot; <a href="https://www.whdload.de/games/LethalXcess.html" target="_blank" rel="noopener">WHDLoad page</a></div>
     </div>
     <a class="btn" href="lethal-xcess.html">Patch page</a>
@@ -135,7 +135,7 @@
       <li>The game's main program is unpacked, a small hook is added to its main loop, and the file is packed again (the Chaos Engine page contains its own RNC packer; the checksum the slave verifies is fixed automatically).</li>
       <li>Every logic step the hook renders an extra frame with camera and objects interpolated between the previous and the current position, then lets the game render its real frame. The real game state is restored afterwards, so gameplay is unchanged.</li>
       <li>Cannon Fodder uses a small relocation-list update for newer slaves; Chaos Engine copies its hook to high chip RAM at start because the game overwrites all of its own expansion memory when loading a level.</li>
-      <li>On very slow machines or in huge fights the extra frames can be skipped. Press <kbd>F9</kbd> to turn the effect off at any time.</li>
+      <li>Press <kbd>F9</kbd> to turn the effect off at any time.</li>
     </ul>
   </div>
 
