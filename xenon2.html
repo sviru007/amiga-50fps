@@ -88,7 +88,7 @@
   <details class="card">
     <summary>New in v8: end-of-level boss and full weapons</summary>
     <ul>
-      <li><b>No more flicker after the end boss.</b> When the boss died, the patch rebuilt the whole screen on every game step until the last bonus was gone, which caused heavy flicker and a big slowdown. This was a bug in the patch, not in the original game. In an emulated A1200 this scene went from about 24 to 46-50&nbsp;fps.</li>
+      <li><b>No more flicker after the end boss.</b> When the boss died, the patch kept rebuilding the whole screen until the last bonus was gone, which caused heavy flicker and a big slowdown. This was a bug in the patch, not in the original game. In an emulated A1200 this scene went from about 24 to 46-50&nbsp;fps.</li>
       <li><b>Faster full weapon upgrade.</b> The laser beams are now drawn by the blitter instead of the CPU: 42 to 50&nbsp;fps instead of 38 to 46 with all weapons firing.</li>
     </ul>
     <p>Updating from an older version? Use your original, unpatched game folder, not the already patched one.</p>
@@ -107,9 +107,9 @@
     <ul>
       <li><b>About three times as many pictures:</b> 50 per second instead of 17.</li>
       <li><b>270 lines instead of 200:</b> you see 70 more lines ahead. The ship and its shots can use the new space.</li>
-      <li><b>New drawing code:</b> background and objects are separate AGA layers, so the background is drawn once per game step, not once per picture.</li>
+      <li><b>New drawing code:</b> background and objects are separate AGA layers, so the background is not redrawn for every picture.</li>
       <li><b>Less waiting:</b> a faster tile loop, extra screen buffers, wide AGA display fetches, and no work on objects that are off screen.</li>
-      <li><b>Same pace:</b> the game still runs at its original 17 steps a second. The background scrolls as before, one line at a time.</li>
+      <li><b>Same pace:</b> the game speed is the original one. The background scrolls as before.</li>
     </ul>
     <p>Because you see further and shoot further, the game gets a little easier. Only the <code>.Slave</code> file changes; all other files are copied as they are.</p>
   </details>

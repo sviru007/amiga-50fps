@@ -70,10 +70,10 @@
     <summary>What does it change?</summary>
     <ul>
       <li><b>About three times as many pictures:</b> 50 per second instead of 17.</li>
-      <li><b>New drawing code:</b> ships, enemies and bullets are drawn at in-between positions, three pictures for every game step.</li>
+      <li><b>New drawing code:</b> ships, enemies and bullets move at 50&nbsp;fps instead of 17.</li>
       <li><b>Less to redraw:</b> the background stays in memory and scrolls in hardware. Under moving objects only small pieces are restored, not the whole screen.</li>
       <li><b>Four screen buffers and wide AGA display fetches</b> leave more time for the blitter.</li>
-      <li><b>Same game:</b> speed, rules and controls are unchanged. The background scrolls as before, one line per game step.</li>
+      <li><b>Same game:</b> speed, rules and controls are unchanged. The background scrolls as before.</li>
     </ul>
     <p>The ending uses the original drawing. Only <code>LethalXcess.slave</code> changes; all other files are copied as they are.</p>
   </details>

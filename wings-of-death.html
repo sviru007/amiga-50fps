@@ -71,13 +71,13 @@
     <ul>
       <li><b>Three times as many pictures:</b> 50 per second instead of 17 (measured on an emulated A1200 with 4&nbsp;MB fast RAM on all stages and at all bosses; three stages also without fast RAM).</li>
       <li><b>Taller picture:</b> 56 more lines of playfield, 256 lines in all instead of 200. The big black bar at the bottom is gone.</li>
-      <li><b>New drawing code:</b> your creature, enemies and bullets are drawn at in-between positions, three pictures for every game step.</li>
+      <li><b>New drawing code:</b> your creature, enemies and bullets move at 50&nbsp;fps instead of 17.</li>
       <li><b>Less to redraw:</b> the background stays in memory and scrolls in hardware. Under moving objects only small pieces are restored, not the whole screen.</li>
       <li><b><kbd>F9</kbd></b> switches the patch on and off during play. <b><kbd>F8</kbd></b> skips to the next stage.</li>
       <li><b>New in v3:</b> with the install's "Auto Fire Always Enabled" option, picking up the auto fire bonus no longer switches auto fire off.</li>
       <li><b>New in v2:</b> after a game over, <i>Start New Game</i> really starts again from stage 1 (or from the stage set in the install's "Start at Stage" option). <i>Continue</i> goes on from the stage where you died.</li>
     </ul>
-    <p>Game speed and controls are unchanged. Because of the taller picture enemies stay on screen a little longer, you can fly further down, and enemies that come from below start at the new lower edge. The background scrolls as before, one line per game step. Intro, menus and ending are the original ones. Only <code>WingsOfDeath.slave</code> changes; all other files are copied as they are.</p>
+    <p>Game speed and controls are unchanged. Because of the taller picture enemies stay on screen a little longer, you can fly further down, and enemies that come from below start at the new lower edge. The background scrolls as before. Intro, menus and ending are the original ones. Only <code>WingsOfDeath.slave</code> changes; all other files are copied as they are.</p>
   </details>
   <details class="card">
     <summary>What do I need?</summary>

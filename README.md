@@ -1,6 +1,6 @@
 # Amiga 50 fps patches
 
-Smooth, interpolated **50 fps** motion for classic Amiga games running under WHDLoad. Game speed and logic are unchanged; the patches render extra in-between frames. In every game press **F9** to switch the effect on/off.
+Classic Amiga games running under WHDLoad at **50 fps**. Game speed and logic are unchanged. In every game press **F9** to switch the effect on/off.
 
 **Open the site: https://sviru007.github.io/amiga-50fps/** , pick a game, drop your own WHDLoad game folder on its page, and download the patched folder as a ZIP. Everything happens in your browser; the pages contain **only the patch, no game data**.
 
