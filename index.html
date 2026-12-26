@@ -6,149 +6,92 @@
 <title>Amiga 50 fps patches for WHDLoad games</title>
 <meta name="description" content="Classic Amiga games running under WHDLoad at 50 fps. Patch pages that work in your browser; no game data included.">
 <style>
-  :root { --bg:#f6f4ef; --card:#ffffff; --ink:#1d1b16; --mute:#6b665b; --line:#dcd7ca; --accent:#c4501b; --accent2:#9a3c12; --ok:#1f7a3d; --warn:#a15c00; --okbg:#e6f4ea; --warnbg:#fff4e0; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --card:#211e17; --ink:#efeadc; --mute:#a39d8d; --line:#3a3528; --accent:#e8743b; --accent2:#ff9a66; --ok:#6fcf8c; --warn:#f0b35a; --okbg:#173222; --warnbg:#38290f; } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { max-width: 900px; margin: 0 auto; padding: 18px 16px 30px; }
-  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -.01em; }
-  h2 { font-size: 17px; margin: 18px 0 6px; }
-  .sub { color: var(--mute); margin: 0 0 12px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 16px; margin: 8px 0; }
-  .game { display: grid; grid-template-columns: 1fr auto; gap: 6px 18px; align-items: center; }
-  .game h3 { margin: 0; font-size: 16px; }
-  .game p { margin: 2px 0 0; color: color-mix(in srgb, var(--ink) 82%, var(--mute)); }
-  .game .meta { font-size: 13px; color: var(--mute); margin-top: 4px; }
-  .tag::after { content: " \00b7"; }
-  .btn { display:inline-block; text-decoration:none; border-radius: 10px; padding: 7px 15px; font-weight: 650; background: var(--accent); color: #fff; white-space: nowrap; }
-  .btn:hover { background: var(--accent2); }
-  @media (max-width: 640px) { .game { grid-template-columns: 1fr; } }
-  code, kbd { font: .88em ui-monospace,Consolas,monospace; background: color-mix(in srgb, var(--mute) 14%, transparent); padding: 1px 5px; border-radius: 5px; }
-  kbd { border:1px solid var(--line); border-bottom-width:2px; background:none; }
-  a { color: var(--accent); }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; } th, td { text-align: left; padding: 4px 10px; border-bottom: 1px solid var(--line); vertical-align: top; } th { color: var(--mute); font-weight: 600; }
-  footer { color: var(--mute); font-size: 13px; margin-top: 16px; }
-  ul, ol { margin: 4px 0; padding-left: 20px; } li { margin: 2px 0; }
+@font-face{font-family:T;src:url(img/title.ttf);font-display:swap}
+:root{color-scheme:dark;--md:#1f74d1;--bg:#191510;--ink:#eee6d8;--mute:#aca08c;--line:#3a3226;--card:#231e17;--br:#e3bd94;--btn:#7d5233;--btnh:#935f3a;--gr:#587a4c;--ex:#7d5233}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1060px;margin:0 auto;padding:28px 20px 36px}h1,h3,.fps,.ex{font-family:T,"Arial Black",system-ui,sans-serif;font-weight:900}h1,h3{color:var(--br);text-transform:uppercase;margin:0;line-height:1.08;letter-spacing:-.01em}
+h1{font-size:44px}h2{font-size:18px;margin:26px 0 8px}h3{font-size:26px}h3 a{color:inherit;text-decoration:none}p{margin:0}a{color:var(--br)}
+.sub{margin-top:10px;font-size:17px}.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 8px}.how div,.box{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 15px}.how b{display:block}
+.note{font-size:13.5px;color:var(--mute);margin-bottom:18px}.row{display:grid;grid-template-columns:240px 1fr auto;gap:20px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.pic{position:relative;min-height:136px}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.r{padding:14px 0;align-self:center}.hd{display:flex;gap:7px 12px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.tags{display:flex}.fps,.ex{line-height:1;white-space:nowrap;color:#fff;display:flex;align-items:center;padding:7px 10px}.fps{font-size:14px;background:var(--gr)}.ex{font-size:11px;text-transform:uppercase;background:var(--ex)}.md{background:var(--md)}
+.meta{font-size:13px;color:var(--mute);margin-top:5px}.btn{align-self:center;margin-right:18px;text-decoration:none;font-weight:700;padding:10px 16px;white-space:nowrap;background:var(--btn);color:#fff;border-radius:8px;text-align:center}.btn:hover{background:var(--btnh)}a:focus-visible,summary:focus-visible{outline:3px solid var(--gr);outline-offset:2px}
+summary{cursor:pointer;font-weight:700}.box{margin-top:22px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}th,td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute)}
+footer{color:var(--mute);font-size:13px;margin-top:20px}kbd{font:.88em ui-monospace,Consolas,monospace;border:1px solid var(--line);border-bottom-width:2px;padding:1px 5px;border-radius:5px}
+@media(max-width:760px){main{padding:20px 14px 28px}h1{font-size:31px}h3{font-size:23px}.how{grid-template-columns:1fr;gap:8px}.row{grid-template-columns:1fr;gap:0}.pic{min-height:0;aspect-ratio:16/8}.r{padding:13px 15px 4px}.btn{margin:9px 15px 15px;align-self:auto}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Amiga 50&nbsp;fps patches</h1>
-  <p class="sub">Classic Amiga games at 50&nbsp;fps, running under <a href="https://www.whdload.de/" target="_blank" rel="noopener">WHDLoad</a>. Game speed and logic stay exactly the same. In every game <kbd>F9</kbd> switches the effect on and off.</p>
-
-  <div class="card">
-    <b>How to use</b>
-    <ol>
-      <li>Pick a game below and open its patch page.</li>
-      <li>Drop your own WHDLoad game folder on the page. Everything runs in your browser; nothing is uploaded and the page works offline.</li>
-      <li>Download the ZIP with your complete game folder, patched. Copy it to your Amiga (keep a backup of the original).</li>
-    </ol>
-    <p style="margin:8px 0 0;color:var(--mute);font-size:1em">These pages contain <b>only the patch, no game data</b>. You need your own legal copy of each game and its WHDLoad install.</p>
+  <h1>Amiga 50 fps patches</h1>
+  <p class="sub">Classic Amiga games at 50&nbsp;fps, at the original game speed. They run under <a href="https://www.whdload.de/" target="_blank" rel="noopener">WHDLoad</a>.</p>
+  <div class="how">
+    <div><b>1. Pick a game</b>Open its patch page.</div>
+    <div><b>2. Drop your game on the page</b>It all runs in your browser, nothing is uploaded.</div>
+    <div><b>3. Download the ZIP</b>Copy it to your Amiga and play.</div>
   </div>
-
-  <h2>Games</h2>
-
-  <div class="card game">
-    <div>
-      <h3>Cannon Fodder</h3>
-      <p>50&nbsp;fps instead of about 17. Troops, bullets and scrolling are smooth, and the game speed is unchanged.</p>
-      <div class="meta"><span class="tag">tested on real A1200/68060</span> English version &middot; WHDLoad slave 2.0 and 3.x &middot; <a href="https://www.whdload.de/games/CannonFodder.html" target="_blank" rel="noopener">WHDLoad page</a></div>
-    </div>
-    <a class="btn" href="cannon-fodder.html">Patch page</a>
-  </div>
-
-  <div class="card game">
-    <div>
-      <h3>Cannon Fodder 2</h3>
-      <p>50&nbsp;fps, like the first game. Handled by the same page as Cannon Fodder: it recognises which game you dropped.</p>
-      <div class="meta"><span class="tag">tested on real A1200/68060</span> English version &middot; WHDLoad slave 1.12 up to 1.17 &middot; <a href="https://www.whdload.de/games/CannonFodder2.html" target="_blank" rel="noopener">WHDLoad page</a></div>
-    </div>
-    <a class="btn" href="cannon-fodder.html">Patch page</a>
-  </div>
-
-  <div class="card game">
-    <div>
-      <h3>The Chaos Engine (ECS)</h3>
-      <p>50&nbsp;fps instead of 25: camera, enemies, players and bullets. Scrolling is visibly smoother, and the game speed is unchanged.</p>
-      <div class="meta"><span class="tag">tested on real A1200</span> ECS game with WHDLoad slave 2.1 (16.04.2020) &middot; needs 2&nbsp;MB chip RAM and a 68020+ CPU (stock A1200; expanded A500+/A600 with accelerator should work, untested) &middot; not every level has been played through yet &middot; <a href="https://www.whdload.de/games/ChaosEngine.html" target="_blank" rel="noopener">WHDLoad page</a></div>
-    </div>
-    <a class="btn" href="chaos-engine.html">Patch page</a>
-  </div>
-
-  <div class="card game">
-    <div>
-      <h3>SWIV</h3>
-      <p>50&nbsp;fps instead of 25: enemies, bullets and players. The game's own drawing is faster too, and the game speed is unchanged.</p>
-      <div class="meta"><span class="tag">tested on real A1200</span> WHDLoad install 1.9 (emulator-tested so far) or 1.7 &middot; needs a 68020+ CPU and 2&nbsp;MB chip RAM, or 1&nbsp;MB chip plus 2&nbsp;MB fast (A1200 with fast RAM recommended; also runs on an A500 with ECS, 68020 and 2&nbsp;MB chip, emulator-tested) &middot; not every level has been played through yet &middot; <a href="https://www.whdload.de/games/SWIV.html" target="_blank" rel="noopener">WHDLoad page</a></div>
-    </div>
-    <a class="btn" href="swiv.html">Patch page</a>
-  </div>
-
-  <div class="card game">
-    <div>
-      <h3>Xenon 2: Megablast</h3>
-      <p>50 fps instead of 17, and a 270-line picture instead of 200, so you see 70 more lines ahead. Background and objects are drawn by new code in two separate AGA layers. The ship now stops when you release the stick (<kbd>F8</kbd> brings the original inertia back), and an original hit box bug is fixed. The game's pace is unchanged.</p>
-      <div class="meta"><span class="tag">tested on real A1200</span> WHDLoad install 1.13, two-disk release &middot; needs an AGA Amiga with a 68020+ CPU and 2&nbsp;MB chip RAM (fast RAM recommended) &middot; first level tested, later levels not yet &middot; <a href="https://www.whdload.de/games/Xenon2.html" target="_blank" rel="noopener">WHDLoad page</a></div>
-    </div>
-    <a class="btn" href="xenon2.html">Patch page</a>
-  </div>
-
-  <div class="card game">
-    <div>
-      <h3>Lethal Xcess</h3>
-      <p>50 fps instead of 17. The in-game drawing code is new. Speed and rules are unchanged.</p>
-      <div class="meta"><span class="tag">tested on real A1200</span> WHDLoad install 1.3 &middot; needs an AGA Amiga with a 68020+ CPU and 2&nbsp;MB chip RAM (fast RAM recommended) &middot; <a href="https://www.whdload.de/games/LethalXcess.html" target="_blank" rel="noopener">WHDLoad page</a></div>
-    </div>
-    <a class="btn" href="lethal-xcess.html">Patch page</a>
-  </div>
-
-  <div class="card game">
-    <div>
-      <h3>Wings of Death</h3>
-      <p>50 pictures a second instead of 17, and a 256-line picture instead of 200, so the black bar at the bottom is gone. The in-game drawing code is new. Game speed is unchanged. <kbd>F8</kbd> skips to the next stage.</p>
-      <div class="meta"><span class="tag">tested on real A1200</span> WHDLoad install 1.03 &middot; needs an AGA Amiga with a 68020+ CPU and 2&nbsp;MB chip RAM &middot; <a href="https://www.whdload.de/games/WingsOfDeath.html" target="_blank" rel="noopener">WHDLoad page</a></div>
-    </div>
-    <a class="btn" href="wings-of-death.html">Patch page</a>
-  </div>
-
-  <div class="card game">
-    <div>
-      <h3>Dragon Spirit</h3>
-      <p>50 pictures a second instead of about 14, bright colours instead of the dark original ones, sound effects on both sides instead of the left only, and a slightly taller playfield. The game keeps the pace of a stock A1200 on every machine. <kbd>F8</kbd> skips to the next stage.</p>
-      <div class="meta"><span class="tag">emulator-tested, real Amiga not yet</span> WHDLoad install 1.3 &middot; needs an AGA Amiga with a 68020+ CPU and 2&nbsp;MB chip RAM &middot; <a href="https://www.whdload.de/games/DragonSpirit.html" target="_blank" rel="noopener">WHDLoad page</a></div>
-    </div>
-    <a class="btn" href="dragon-spirit.html">Patch page</a>
-  </div>
-
-  <div class="card game">
-    <div>
-      <h3>Risky Woods</h3>
-      <p>The hero, enemies and weapons move at 50 pictures a second instead of 25, and jumping responds at once: no more waiting after each landing, and the second button jumps too. The game speed stays the same.</p>
-      <div class="meta"><span class="tag">tested on real A1200</span> WHDLoad install 1.2 &middot; made for an A1200 with fast RAM and 2&nbsp;MB chip RAM &middot; <a href="https://www.whdload.de/games/RiskyWoods.html" target="_blank" rel="noopener">WHDLoad page</a></div>
-    </div>
-    <a class="btn" href="risky-woods.html">Patch page</a>
-  </div>
-
-  <div class="card game">
-    <div>
-      <h3>Truxton (Sega Mega Drive conversion)</h3>
-      <p>Toaplan's shooter never came to the Amiga. This is the Mega Drive version running on a new engine written from scratch for AGA: 50 fps, the original playfield colours, music and all the big guns. Drop in your own Mega Drive / Genesis ROM and the page makes the Amiga version. <kbd>F7</kbd> jumps to the next boss, <kbd>F8</kbd> to the next stage.</p>
-      <div class="meta"><span class="tag">tested on real A1200</span> Mega Drive / Genesis ROM, 524,288 bytes &middot; needs an AGA Amiga with a 68020+ CPU, 2&nbsp;MB chip RAM, 4&nbsp;MB fast RAM and WHDLoad</div>
-    </div>
-    <a class="btn" href="truxton.html">Patch page</a>
-  </div>
-
-  <h2>How the patches work</h2>
-  <div class="card">
-    <ul>
-      <li>The game's main program is unpacked, a small hook is added to its main loop, and the file is packed again (the Chaos Engine page contains its own RNC packer; the checksum the slave verifies is fixed automatically).</li>
-      <li>Cannon Fodder uses a small relocation-list update for newer slaves; Chaos Engine copies its hook to high chip RAM at start because the game overwrites all of its own expansion memory when loading a level.</li>
-      <li>Press <kbd>F9</kbd> to turn the effect off at any time.</li>
-    </ul>
-  </div>
-
-  <h2>Status at a glance</h2>
-  <div class="card">
+  <p class="note">The pages contain only the patch, no game files, so you need your own copy of each game. Keep a backup of the original.</p>
+  <article class="row">
+    <div class="pic"><img src="img/truxton.jpg" alt="Truxton on the Amiga" loading="lazy" width="560" height="315"></div>
+    <div class="r"><div class="hd"><h3><a href="truxton.html">Truxton</a></h3><span class="tags"><span class="fps">50 FPS</span><span class="ex md">Mega Drive conversion</span></span></div>
+      <p>The Toaplan shooter that never came to the Amiga, on a new engine written for AGA. Original colours, music and all the big guns.</p><div class="meta">AGA, 68020+, 2 MB chip, 4 MB fast &middot; your Mega Drive ROM</div></div>
+    <a class="btn" href="truxton.html" aria-label="Get the Truxton patch">Get the patch</a>
+  </article>
+  <article class="row">
+    <div class="pic"><img src="img/risky-woods.jpg" alt="Risky Woods on the Amiga" loading="lazy" width="560" height="315"></div>
+    <div class="r"><div class="hd"><h3><a href="risky-woods.html">Risky Woods</a></h3><span class="tags"><span class="fps">25 &rarr; 50 FPS</span></span></div>
+      <p>Hero, enemies and weapons at 50 fps, and jumping that responds at once. The second button jumps too.</p><div class="meta">A1200, 2 MB chip, fast RAM &middot; <a href="https://www.whdload.de/games/RiskyWoods.html" target="_blank" rel="noopener">WHDLoad install 1.2</a></div></div>
+    <a class="btn" href="risky-woods.html" aria-label="Get the Risky Woods patch">Get the patch</a>
+  </article>
+  <article class="row">
+    <div class="pic"><img src="img/dragon-spirit.jpg" alt="Dragon Spirit on the Amiga" loading="lazy" width="560" height="315"></div>
+    <div class="r"><div class="hd"><h3><a href="dragon-spirit.html">Dragon Spirit</a></h3><span class="tags"><span class="fps">14 &rarr; 50 FPS</span></span></div>
+      <p>Bright colours instead of the dark original ones, sound on both sides and a taller playfield.</p><div class="meta">AGA, 68020+, 2 MB chip &middot; <a href="https://www.whdload.de/games/DragonSpirit.html" target="_blank" rel="noopener">WHDLoad install 1.3</a></div></div>
+    <a class="btn" href="dragon-spirit.html" aria-label="Get the Dragon Spirit patch">Get the patch</a>
+  </article>
+  <article class="row">
+    <div class="pic"><img src="img/wings-of-death.jpg" alt="Wings of Death on the Amiga" loading="lazy" width="560" height="315"></div>
+    <div class="r"><div class="hd"><h3><a href="wings-of-death.html">Wings of Death</a></h3><span class="tags"><span class="fps">17 &rarr; 50 FPS</span></span></div>
+      <p>New drawing code and a 256-line picture instead of 200, so the black bar at the bottom is gone.</p><div class="meta">AGA, 68020+, 2 MB chip &middot; <a href="https://www.whdload.de/games/WingsOfDeath.html" target="_blank" rel="noopener">WHDLoad install 1.03</a></div></div>
+    <a class="btn" href="wings-of-death.html" aria-label="Get the Wings of Death patch">Get the patch</a>
+  </article>
+  <article class="row">
+    <div class="pic"><img src="img/lethal-xcess.jpg" alt="Lethal Xcess on the Amiga" loading="lazy" width="560" height="315"></div>
+    <div class="r"><div class="hd"><h3><a href="lethal-xcess.html">Lethal Xcess</a></h3><span class="tags"><span class="fps">17 &rarr; 50 FPS</span></span></div>
+      <p>New drawing code for ships, enemies and bullets. Same speed, same rules.</p><div class="meta">AGA, 68020+, 2 MB chip &middot; <a href="https://www.whdload.de/games/LethalXcess.html" target="_blank" rel="noopener">WHDLoad install 1.3</a></div></div>
+    <a class="btn" href="lethal-xcess.html" aria-label="Get the Lethal Xcess patch">Get the patch</a>
+  </article>
+  <article class="row">
+    <div class="pic"><img src="img/xenon2.jpg" alt="Xenon 2 on the Amiga" loading="lazy" width="560" height="315"></div>
+    <div class="r"><div class="hd"><h3><a href="xenon2.html">Xenon 2</a></h3><span class="tags"><span class="fps">17 &rarr; 50 FPS</span></span></div>
+      <p>270 lines instead of 200, so you see further ahead. The ship stops when you release the stick.</p><div class="meta">AGA, 68020+, 2 MB chip &middot; <a href="https://www.whdload.de/games/Xenon2.html" target="_blank" rel="noopener">WHDLoad install 1.13</a></div></div>
+    <a class="btn" href="xenon2.html" aria-label="Get the Xenon 2 patch">Get the patch</a>
+  </article>
+  <article class="row">
+    <div class="pic"><img src="img/swiv.jpg" alt="SWIV on the Amiga" loading="lazy" width="560" height="315"></div>
+    <div class="r"><div class="hd"><h3><a href="swiv.html">SWIV</a></h3><span class="tags"><span class="fps">25 &rarr; 50 FPS</span></span></div>
+      <p>Enemies, bullets and players at 50 fps, with faster drawing.</p><div class="meta">68020+, 2 MB chip &middot; <a href="https://www.whdload.de/games/SWIV.html" target="_blank" rel="noopener">WHDLoad install 1.9 or 1.7</a></div></div>
+    <a class="btn" href="swiv.html" aria-label="Get the SWIV patch">Get the patch</a>
+  </article>
+  <article class="row">
+    <div class="pic"><img src="img/chaos-engine.jpg" alt="The Chaos Engine on the Amiga" loading="lazy" width="560" height="315"></div>
+    <div class="r"><div class="hd"><h3><a href="chaos-engine.html">The Chaos Engine</a></h3><span class="tags"><span class="fps">25 &rarr; 50 FPS</span><span class="ex">ECS</span></span></div>
+      <p>Camera, enemies, players and bullets at 50 fps, with visibly smoother scrolling.</p><div class="meta">68020+, 2 MB chip &middot; <a href="https://www.whdload.de/games/ChaosEngine.html" target="_blank" rel="noopener">WHDLoad slave 2.1</a></div></div>
+    <a class="btn" href="chaos-engine.html" aria-label="Get the The Chaos Engine patch">Get the patch</a>
+  </article>
+  <article class="row">
+    <div class="pic"><img src="img/cannon-fodder.jpg" alt="Cannon Fodder on the Amiga" loading="lazy" width="560" height="315"></div>
+    <div class="r"><div class="hd"><h3><a href="cannon-fodder.html">Cannon Fodder</a></h3><span class="tags"><span class="fps">17 &rarr; 50 FPS</span></span></div>
+      <p>Troops, bullets and scrolling move smoothly at 50 fps.</p><div class="meta">English version &middot; <a href="https://www.whdload.de/games/CannonFodder.html" target="_blank" rel="noopener">WHDLoad slave 2.0 and 3.x</a></div></div>
+    <a class="btn" href="cannon-fodder.html" aria-label="Get the Cannon Fodder patch">Get the patch</a>
+  </article>
+  <article class="row">
+    <div class="pic"><img src="img/cannon-fodder-2.jpg" alt="Cannon Fodder 2 on the Amiga" loading="lazy" width="560" height="315"></div>
+    <div class="r"><div class="hd"><h3><a href="cannon-fodder.html">Cannon Fodder 2</a></h3><span class="tags"><span class="fps">17 &rarr; 50 FPS</span></span></div>
+      <p>The same treatment as the first game, on the same patch page.</p><div class="meta">English version &middot; <a href="https://www.whdload.de/games/CannonFodder2.html" target="_blank" rel="noopener">WHDLoad slave 1.12 to 1.17</a></div></div>
+    <a class="btn" href="cannon-fodder.html" aria-label="Get the Cannon Fodder 2 patch">Get the patch</a>
+  </article>
+  <details class="box"><summary>What has been tested</summary><div class="scroll">
     <table>
       <tr><th>Game</th><th>Platform tested</th><th>Notes</th></tr>
       <tr><td>Cannon Fodder</td><td>Copperline emulator, real A1200 (68060)</td><td>Mostly early missions</td></tr>
@@ -162,12 +105,9 @@
       <tr><td>Risky Woods</td><td>Real A1200; Copperline emulator (A1200 with 4&nbsp;MB fast; WHDLoad checks on a 68060)</td><td>Stage 1, the start of stages 2 and 4 and the first boss. Later stages untested</td></tr>
       <tr><td>Truxton</td><td>Real A1200 (68060), Copperline emulator (A1200 with 4&nbsp;MB fast)</td><td>Stages 1 and 2 at length, all five bosses, the rest in short visits. The ending has not been seen yet</td></tr>
     </table>
-    <p style="color:var(--mute);font-size:1em;margin:10px 0 0">Reports from real hardware are very welcome (please open an issue and include the game, slave version and machine).</p>
-  </div>
-
-  <footer>
-    Unofficial; not affiliated with the original developers, publishers or the WHDLoad authors. Patches build on the work of the original WHDLoad slave authors (for Chaos Engine: MiCK, Wepl, JOTD and Harry; for SWIV: Harry and Psygore; for Xenon 2: Wepl and JOTD, with additional fixes by Hexaae; for Lethal Xcess: Mr.Larmer, Wepl and StingRay; for Wings of Death: StingRay; for Dragon Spirit: C-Fou!; for Risky Woods: StingRay and JOTD). Inspired by <a href="https://github.com/Vesuri/whdload" target="_blank" rel="noopener">Vesuri/whdload</a>. Back up your files before using any patch. Developed with AI assistance (Claude). MIT licensed.
-  </footer>
+    </div><p class="note" style="margin:10px 0 0">Reports from real hardware are very welcome: please <a href="https://github.com/sviru007/amiga-50fps/issues">open an issue</a> with the game, slave version and machine.</p>
+  </details>
+  <footer>Independent project, not affiliated with the original developers, publishers or the WHDLoad authors. Patches build on the work of the original WHDLoad slave authors (for Chaos Engine: MiCK, Wepl, JOTD and Harry; for SWIV: Harry and Psygore; for Xenon 2: Wepl and JOTD, with additional fixes by Hexaae; for Lethal Xcess: Mr.Larmer, Wepl and StingRay; for Wings of Death: StingRay; for Dragon Spirit: C-Fou!; for Risky Woods: StingRay and JOTD). Inspired by <a href="https://github.com/Vesuri/whdload" target="_blank" rel="noopener">Vesuri/whdload</a>. Back up your files before using any patch. Developed with AI assistance (Claude). MIT licensed. Title font: Montserrat, SIL Open Font License.</footer>
 </main>
 </body>
 </html>
