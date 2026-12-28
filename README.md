@@ -15,7 +15,7 @@ Classic Amiga games running under WHDLoad at **50 fps**. Game speed and logic ar
 | Wings of Death | [**Open patcher**](https://sviru007.github.io/amiga-50fps/wings-of-death.html) | WHDLoad install 1.03; needs an AGA Amiga with a 68020+ CPU and 2 MB chip | tested on real A1200/68060; all seven stages run in an emulator |
 | Dragon Spirit | [**Open patcher**](https://sviru007.github.io/amiga-50fps/dragon-spirit.html) | WHDLoad install 1.3; needs an AGA Amiga with a 68020+ CPU and 2 MB chip | emulator-tested; real hardware not yet |
 | Risky Woods | [**Open patcher**](https://sviru007.github.io/amiga-50fps/risky-woods.html) | WHDLoad install 1.2; made for an A1200 with fast RAM and 2 MB chip | tested on a real A1200 |
-| Gods | [**Open patcher**](https://sviru007.github.io/amiga-50fps/gods.html) | WHDLoad install 3.2; needs an AGA Amiga with a 68020+ CPU, 2 MB chip and fast RAM | tested on a real A1200 |
+| Gods | [**Open patcher**](https://sviru007.github.io/amiga-50fps/gods.html) | WHDLoad install 3.2; needs an AGA Amiga with a 68020+ CPU, 2 MB chip and fast RAM (4 MB for the optional music from your own PC version) | tested on a real A1200 |
 | Banshee AGA | [**Open patcher**](https://sviru007.github.io/amiga-50fps/banshee.html) | WHDLoad install 4.0, floppy version; needs an AGA Amiga with a 68020+ CPU, 2 MB chip and fast RAM | tested on a real A1200 |
 | Truxton (Sega Mega Drive conversion) | [**Open patcher**](https://sviru007.github.io/amiga-50fps/truxton.html) | your own Mega Drive / Genesis ROM; needs an AGA Amiga with a 68020+ CPU, 2 MB chip, 4 MB fast and WHDLoad | tested on real A1200/68060; standard 68EC020 in an emulator |
 
@@ -29,4 +29,4 @@ Unofficial and not affiliated with the original developers, publishers or the WH
 
 *Developed with AI assistance (Claude).*
 
-MIT licensed (see `LICENSE`).
+MIT licensed (see `LICENSE`). Exception: the `munt/` folder, the source of the music engine inside `gods.html`. It is the Munt synth engine (mt32emu 2.8.6) with a small wrapper, under the GNU LGPL 2.1 or later (see `munt/mt32emu/COPYING.LESSER.txt`); `munt/build.sh` rebuilds it.
