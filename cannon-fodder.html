@@ -400,7 +400,9 @@ async function scan(list, failed) {
   const res = $('results'); res.innerHTML = '';
   if (!list.length) { res.innerHTML = item('bad', 'Nothing to read', 'No files were received. Try dropping the folder again, or use "click to choose a folder".'); $('actions').style.display = 'none'; return; }
   const names = new Set(GAMES.map(g => lc(g.file)));
-  const cands = list.filter(e => names.has(lc(base(e.path))) && e.size > 20000 && e.size < 2000000);
+  const found = list.filter(e => names.has(lc(base(e.path))) && e.size > 20000 && e.size < 2000000);
+  // a stray copy in <data>/save is not an install of its own when the real file is in <data>
+  const cands = found.filter(e => lc(base(dirOf(e.path))) !== 'save' || !found.some(x => dirOf(x.path) === dirOf(dirOf(e.path)) && lc(base(x.path)) === lc(base(e.path))));
   const seen = new Set();
   for (const e of cands) {
     const bytes = await e.read();
