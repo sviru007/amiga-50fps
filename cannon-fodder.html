@@ -427,6 +427,17 @@ function isNew(m) {
   if (!v || v !== (g === DATA.cf1n ? "3.3" : "1.17") || !m.relEntry) return false;
   m.pics = g.frames.src.map(f => entries.find(x => dirOf(x.path) === m.dir && lc(base(x.path)) === f)); return m.pics.every(Boolean);
 }
+// what exactly is missing for the new version
+function whyOld(m) {
+  const g = nextOf(m.id.game), need = g === DATA.cf1n ? '3.3' : '1.17', link = `<a href="https://www.whdload.de/games/${g === DATA.cf1n ? 'CannonFodder' : 'CannonFodder2'}.html" target="_blank" rel="noopener">whdload.de</a>`;
+  if (lc(base(m.dir)) === 'save') return 'Your game files are in the <code>save</code> folder. Move <b>all</b> of them one level up, directly into <code>data</code>, then drop the whole game folder again.';
+  if (!m.sl) return `I could not find the <code>.Slave</code> file. Drop the whole game folder: the <code>.Slave</code> file must be in it, and the game files in its <code>data</code> folder. The new version needs slave ${need}.`;
+  if (!m.sl.e || m.sl.major + '.' + m.sl.minor !== need) return `It needs slave ${need}, and yours is ${m.sl.e ? m.sl.major + '.' + m.sl.minor : 'one I do not know'}. Get slave ${need} from ${link}, then drop the whole game folder again.`;
+  const miss = m.pics ? g.frames.src.filter((f, i) => !m.pics[i]) : [], names = miss.map(f => `<code>${f.toUpperCase()}</code>`).join(' and ');
+  if (!miss.length) return `The relocation file <code>${g.relfile}</code> is missing from the <code>data</code> folder.`;
+  const inSave = miss.some(f => entries.some(x => lc(base(x.path)) === f && lc(base(dirOf(x.path))) === 'save'));
+  return `Your slave is right, but ${names} ${miss.length > 1 ? 'are' : 'is'} missing from the <code>data</code> folder. ` + (inSave ? 'I can see game files in the <code>save</code> folder: move <b>all</b> of them one level up into <code>data</code>, then drop the whole game folder again.' : 'Please drop the whole game folder, not only some of the files.');
+}
 async function newSlave(m) {
   const d = Uint8Array.from(await m.sl.e.read()), v = new DataView(d.buffer);
   if (d.length < 64 || new TextDecoder('latin1').decode(d.subarray(36, 44)) !== 'WHDLOADS' || v.getUint32(48) !== 0x80000) throw new Error('the slave file is not the expected original');
@@ -459,7 +470,7 @@ function render() {
       if (m.relEntry) note = `Relocation file <code>${base(m.relEntry.path)}</code> found &mdash; it will be updated too.`;
       else if (nr === true) { html += item('warn', g.name + ' &mdash; slave file found but the relocation file is missing', `${where}<br>Your slave (${slaveText(m)}) needs <code>${g.relfile}</code> in the <code>data</code> folder. Reinstall the game with that slave (or copy the file from your original disk), then drop the folder again.`); continue; }
       else note = 'No relocation file &mdash; this is the older slave layout, nothing else to update.';
-      if (!isNew(m)) note += `<br><b>You will get the previous version of the patch.</b> The new one (faster drawing, smooth scrolling, new explosions) needs the whole game folder with slave ${g === DATA.cf1 ? "3.3" : "1.17"}, the newest install from <a href="https://www.whdload.de/" target="_blank" rel="noopener">whdload.de</a>.`;
+      if (!isNew(m)) note += `<br><b>You will get the previous version of the patch.</b> The new one has faster drawing, smooth scrolling and new explosions.<br><b>To get the new one:</b> ${whyOld(m)}`;
       html += item('ok', g.name + ' &mdash; ready to patch', `${where}<br>Slave: ${slaveText(m)}.<br>${note}`);
       usable++; m.usable = true;
     } else if (m.id.status === 'patched') {
