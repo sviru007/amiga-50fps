@@ -66,6 +66,7 @@
     <small>or click to choose a folder</small>
   </div>
   <p class="safe">Everything happens inside this page, your files are never uploaded. Keep a backup of the original folder.</p>
+  <div class="item" id="need"><h3>What you need for the new version</h3><p><b>Cannon Fodder:</b> English, release 0860, WHDLoad <a href="https://www.whdload.de/games/CannonFodder.html" target="_blank" rel="noopener">slave 3.3</a><br><b>Cannon Fodder 2:</b> English, release 0104, WHDLoad <a href="https://www.whdload.de/games/CannonFodder2.html" target="_blank" rel="noopener">slave 1.17</a><br>With an older slave you get the previous version of the patch.</p></div>
   <input id="pickDir" class="hidden" type="file" webkitdirectory directory multiple>
   <div class="row"><button class="btn ghost" id="pickFiles" type="button">Choose individual files instead</button></div>
   <input id="pickFilesInput" class="hidden" type="file" multiple>
@@ -80,13 +81,14 @@
   <details class="card">
     <summary>Which versions are supported?</summary>
     <ul>
-      <li><b>Cannon Fodder</b> (English), WHDLoad slave 3.3: the new version. An A1200 (AGA) with 2&nbsp;MB chip and fast RAM.</li>
-      <li><b>Cannon Fodder</b> (English), slave 2.0 to 3.2: the previous version of the patch.</li>
-      <li><b>Cannon Fodder 2</b> (English), WHDLoad slave 1.17: the new version. An A1200 (AGA) with 2&nbsp;MB chip and fast RAM.</li>
-      <li><b>Cannon Fodder 2</b> (English), slave 1.12 to 1.16: the previous version of the patch.</li>
-      <li>Other language versions (German, French, Italian) are not supported yet &mdash; they need different patch addresses.</li>
+      <li><b>Cannon Fodder</b> (English, release 0860), WHDLoad slave 3.3: the new version. An A1200 (AGA) with 2&nbsp;MB chip and fast RAM.</li>
+      <li><b>Cannon Fodder</b> (English, release 0860), slave 2.0 to 3.2: the previous version of the patch.</li>
+      <li><b>Cannon Fodder 2</b> (English, release 0104), WHDLoad slave 1.17: the new version. An A1200 (AGA) with 2&nbsp;MB chip and fast RAM.</li>
+      <li><b>Cannon Fodder 2</b> (English, release 0104), slave 1.12 to 1.16: the previous version of the patch.</li>
+      <li>Other releases, and the German, French and Italian versions, are not supported yet.</li>
     </ul>
-    <p>The patcher recognises your game file by its contents, so you do not need to know which slave you have. For the newer slaves it also needs the relocation file that is already in your install (<code>fodder.rel</code> for Cannon Fodder, <code>CF2.REL</code> for Cannon Fodder 2); it is found automatically.</p>
+    <p>The release number is the SPS number of the original disks. WHDLoad packs often have it at the end of the name, after the slave version, for example <code>v3.3_0860</code>. The page checks the game file itself and shows the slave it found.</p>
+    <p>Keep the normal folder layout: the <code>.Slave</code> file in the game folder, the game files in <code>data</code>. For the newer slaves it also needs the relocation file that is already in your install (<code>fodder.rel</code> for Cannon Fodder, <code>CF2.REL</code> for Cannon Fodder 2); it is found automatically.</p>
   </details>
   <details class="card">
     <summary>I don't have a WHDLoad game folder yet</summary>
