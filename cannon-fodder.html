@@ -56,19 +56,19 @@
       <p>Troops, bullets and scrolling at 50&nbsp;fps in Cannon Fodder <b>1 and 2</b>, at the original game speed.</p><div class="meta">English versions &middot; <a href="https://www.whdload.de/games/CannonFodder.html" target="_blank" rel="noopener">WHDLoad slave 2.0 to 3.3</a> &middot; <a href="https://www.whdload.de/games/CannonFodder2.html" target="_blank" rel="noopener">WHDLoad slave 1.12 to 1.17 (part 2)</a> &middot; <kbd>F9</kbd> switches the patch on and off</div></div>
   </section>
   <div class="how">
-    <div><b class="n">1. Drop your game folder</b><code>CannonFodder</code> or <code>CannonFodder2</code>. The page sees which one it is.</div>
+    <div><b class="n">1. Drop your game</b>The <code>CannonFodder</code> or <code>CannonFodder2</code> folder, or its <code>.lha</code> / <code>.zip</code>. The page sees which one it is.</div>
     <div><b class="n">2. Click the button</b><b>Make 50&nbsp;fps version</b> appears when the game is found.</div>
     <div><b class="n">3. Download the ZIP</b>Your complete game folder, patched. Copy it to your Amiga.</div>
   </div>
 
-  <div id="drop" tabindex="0" role="button" aria-label="Drop your game folder here">
-    <b>Drop your game folder here</b>
+  <div id="drop" tabindex="0" role="button" aria-label="Drop your game folder or archive here">
+    <b>Drop your game folder, .lha or .zip here</b>
     <small>or click to choose a folder</small>
   </div>
   <p class="safe">Everything happens inside this page, your files are never uploaded. Keep a backup of the original folder.</p>
   <div class="item" id="need"><h3>What you need for the new version</h3><p><b>Cannon Fodder:</b> English, release 0860, WHDLoad <a href="https://www.whdload.de/games/CannonFodder.html" target="_blank" rel="noopener">slave 3.3</a><br><b>Cannon Fodder 2:</b> English, release 0104, WHDLoad <a href="https://www.whdload.de/games/CannonFodder2.html" target="_blank" rel="noopener">slave 1.17</a><br>With an older slave you get the previous version of the patch.</p></div>
   <input id="pickDir" class="hidden" type="file" webkitdirectory directory multiple>
-  <div class="row"><button class="btn ghost" id="pickFiles" type="button">Choose individual files instead</button></div>
+  <div class="row"><button class="btn ghost" id="pickFiles" type="button">Choose an .lha, .zip or single files instead</button></div>
   <input id="pickFilesInput" class="hidden" type="file" multiple>
 
   <div id="results"></div>
@@ -325,6 +325,110 @@ let entries = [];          // {path, size, read(): Promise<Uint8Array>}
 let matches = [];          // detection results
 let built = [];            // {path, data, label}
 
+// ---------- reading .lha and .zip archives in the page ----------
+const ARC = (() => {
+  const MAXFILE = 64 * 1048576, MAXALL = 256 * 1048576;
+  const T16 = (() => { const t = new Uint16Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? 0xA001 ^ (c >>> 1) : c >>> 1; t[i] = c; } return t; })();
+  const crc16 = d => { let c = 0; for (let i = 0; i < d.length; i++) c = T16[(c ^ d[i]) & 255] ^ (c >>> 8); return c; };
+  const latin = d => { let s = ''; for (const c of d) s += String.fromCharCode(c); return s; };
+  const clean = p => p.replace(/\\/g, '/').split('/').filter(x => x && x !== '.' && x !== '..').join('/');
+  function lh(data, outlen, np, pbit) {       // -lh5- -lh6- -lh7-
+    const out = new Uint8Array(outlen), end = data.length * 8; let o = 0, bp = 0;
+    const bit = () => { if (bp > end + 64) throw new Error('damaged archive'); const b = (data[bp >> 3] >> (7 - (bp & 7))) & 1; bp++; return b; };
+    const get = n => { let v = 0; while (n--) v = v * 2 + bit(); return v; };
+    const table = (lens, single) => {
+      if (single >= 0) return { single };
+      const count = new Uint16Array(17), offs = new Uint16Array(18), syms = new Uint16Array(lens.length);
+      for (const l of lens) { if (l > 16) throw new Error('damaged archive'); count[l]++; }
+      count[0] = 0; for (let l = 1; l < 17; l++) offs[l + 1] = offs[l] + count[l];
+      for (let i = 0; i < lens.length; i++) if (lens[i]) syms[offs[lens[i]]++] = i;
+      return { single: -1, count, syms };
+    };
+    const sym = t => {
+      if (t.single >= 0) return t.single;
+      let code = 0, first = 0, index = 0;
+      for (let l = 1; l < 17; l++) { code |= bit(); const c = t.count[l]; if (code - c < first) return t.syms[index + code - first]; index += c; first = (first + c) << 1; code <<= 1; }
+      throw new Error('damaged archive');
+    };
+    const readPt = (nn, nbit, special) => {
+      const n = get(nbit), lens = new Uint8Array(nn); if (!n) return table(lens, get(nbit));
+      if (n > nn) throw new Error('damaged archive');
+      for (let i = 0; i < n;) { let c = get(3); if (c === 7) while (bit()) c++; lens[i++] = c; if (i === special) i += get(2); }
+      return table(lens, -1);
+    };
+    while (o < outlen) {
+      const size = get(16), pt = readPt(19, 5, 3), n = get(9), cl = new Uint8Array(510); let ct;
+      if (!n) ct = table(cl, get(9));
+      else { for (let i = 0; i < n;) { const c = sym(pt); if (c === 0) i++; else if (c === 1) i += get(4) + 3; else if (c === 2) i += get(9) + 20; else cl[i++] = c - 2; } ct = table(cl, -1); }
+      const dt = readPt(np, pbit, -1);
+      for (let k = 0; k < size && o < outlen; k++) {
+        const c = sym(ct); if (c < 256) { out[o++] = c; continue; }
+        const j = sym(dt), d = (j ? 2 ** (j - 1) + get(j - 1) : 0) + 1;
+        if (d > o) { for (let i = c - 253; i-- && o < outlen; o++) out[o] = o >= d ? out[o - d] : 32; }   // before the start the window holds spaces
+        else for (let i = c - 253; i-- && o < outlen; o++) out[o] = out[o - d];
+      }
+    }
+    return out;
+  }
+  function lha(a) {
+    const v = new DataView(a.buffer, a.byteOffset, a.length), files = []; let p = 0, all = 0;
+    while (p + 21 < a.length && (a[p] || (a[p + 1] && a[p + 20] === 2))) {
+      const level = a[p + 20], meth = latin(a.subarray(p + 2, p + 7)); if (!/^-l[hz].-$/.test(meth) || level > 2) throw new Error('damaged archive');
+      let psize = v.getUint32(p + 7, true), q, body, name = '', dir = '', crc; const osize = v.getUint32(p + 11, true);
+      if (level === 2) { body = p + v.getUint16(p, true); q = p + 26; crc = v.getUint16(p + 21, true); }
+      else { const nl = a[p + 21]; name = latin(a.subarray(p + 22, p + 22 + nl)); crc = v.getUint16(p + 22 + nl, true); q = body = p + a[p] + 2; }
+      if (level) {
+        const start = q; let ext = v.getUint16(q - 2, true);
+        while (ext) { if (ext < 3 || q + ext > a.length) throw new Error('damaged archive'); const t = a[q], d = a.subarray(q + 1, q + ext - 2); if (t === 1) name = latin(d); if (t === 2) dir = latin(d); ext = v.getUint16((q += ext) - 2, true); }
+        if (level === 1) { body = q; psize -= q - start; }
+      }
+      const fix = s => s.split('\0')[0].replace(/\xff/g, '/').replace(/\\/g, '/'), full = (dir ? fix(dir) + '/' : '') + fix(name);
+      if (psize < 0 || body + psize > a.length) throw new Error('the archive is not complete');
+      if (meth !== '-lhd-' && !full.endsWith('/')) {
+        if (osize > MAXFILE || (all += osize) > MAXALL) throw new Error('the archive is too big');
+        const d = a.subarray(body, body + psize), k = { '-lh5-': [14, 4], '-lh6-': [16, 5], '-lh7-': [17, 5] }[meth];
+        if (!k && meth !== '-lh0-' && meth !== '-lz4-') throw new Error('unknown packing method ' + meth);
+        const data = k ? lh(d, osize, ...k) : d.slice(0, osize); if (crc16(data) !== crc) throw new Error('damaged file in the archive: ' + full);
+        files.push({ path: clean(full), data });
+      }
+      p = body + psize;
+    }
+    return files;
+  }
+  async function zip(a) {
+    const v = new DataView(a.buffer, a.byteOffset, a.length), files = []; let e = a.length - 22, all = 0;
+    while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('the archive is not complete');
+    let p = v.getUint32(e + 16, true);
+    for (let n = v.getUint16(e + 10, true); n--;) {
+      if (v.getUint32(p, true) !== 0x02014b50) throw new Error('damaged archive');
+      const fl = v.getUint16(p + 8, true), meth = v.getUint16(p + 10, true), crc = v.getUint32(p + 16, true), cs = v.getUint32(p + 20, true), us = v.getUint32(p + 24, true), nl = v.getUint16(p + 28, true), lo = v.getUint32(p + 42, true), nb = a.subarray(p + 46, p + 46 + nl);
+      const name = ((fl & 0x800) ? new TextDecoder().decode(nb) : latin(nb)).replace(/\\/g, '/'); p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+      if (name.endsWith('/') || name.startsWith('__MACOSX/')) continue;
+      if (fl & 1) throw new Error('the archive has a password'); if (us > MAXFILE || (all += us) > MAXALL) throw new Error('the archive is too big');
+      if (meth !== 0 && meth !== 8) throw new Error('unknown packing method ' + meth);
+      const s = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), d = a.slice(s, s + cs);
+      const data = meth ? new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()) : d;
+      if (data.length !== us || CF50.crc32(data) !== crc) throw new Error('damaged file in the archive: ' + name);
+      files.push({ path: clean(name), data });
+    }
+    return files;
+  }
+  // only archives dropped by themselves are opened; one that lies inside a game folder stays as it is
+  const is = e => !e.path.includes('/') && /\.(lha|lzh|zip)$/i.test(e.path);
+  async function open(list) {
+    const out = [];
+    for (const e of list) {
+      if (!is(e)) { out.push(e); continue; }
+      if (e.size > MAXALL) throw new Error(e.path + ': the archive is too big');
+      let f; try { const a = await e.read(); f = a[0] === 0x50 && a[1] === 0x4b ? await zip(a) : lha(a); } catch (err) { throw new Error(e.path + ': ' + (err && err.message || err)); }
+      for (const x of f) out.push({ path: x.path, size: x.data.length, read: async () => x.data });
+    }
+    return out;
+  }
+  return { open, is, lha, zip };
+})();
+
 // ---------- collecting files ----------
 const fromFile = (f, path) => ({ path, size: f.size, read: async () => new Uint8Array(await f.arrayBuffer()) });
 
@@ -368,7 +472,7 @@ async function onDrop(ev) {
     if (handles.length) for (const h of handles) await walkHandle(h, '', out, failed);
     if (!out.length && entries2.length) { out = []; failed = []; for (const e of entries2) await walkEntry(e, '', out, failed); }
     if (!out.length) for (const f of plain) out.push(fromFile(f, f.name));
-    if (!out.length) { $('results').innerHTML = item('warn', 'Your browser did not hand over the folder', 'Dropping a folder did not work in this browser. Please click the box (or "Choose individual files") and select the folder instead.'); return; }
+    if (!out.length) { $('results').innerHTML = item('warn', 'Your browser did not hand over the folder', 'Dropping a folder did not work in this browser. Please click the box (or "Choose an .lha, .zip or single files instead") and select the folder instead.'); return; }
     await scan(out, failed);
   } catch (err) {
     $('results').innerHTML = item('warn', 'Could not read the dropped folder', 'Please click the box and choose the folder instead. (' + String(err && err.message || err) + ')');
@@ -400,6 +504,11 @@ let skipped = [];
 async function scan(list, failed) {
   entries = list; skipped = failed || []; matches = []; built = []; $('out').innerHTML = '';
   const res = $('results'); res.innerHTML = '';
+  if (list.some(ARC.is)) {
+    res.innerHTML = item('ok', 'Unpacking the archive&hellip;', 'One moment.'); $('actions').style.display = 'none'; await new Promise(r => setTimeout(r, 30));
+    try { entries = list = await ARC.open(list); } catch (err) { res.innerHTML = item('bad', 'Could not open the archive', String(err.message).replace(/</g, '&lt;') + '. Please unpack it yourself and drop the game folder here.'); return; }
+    res.innerHTML = '';
+  }
   if (!list.length) { res.innerHTML = item('bad', 'Nothing to read', 'No files were received. Try dropping the folder again, or use "click to choose a folder".'); $('actions').style.display = 'none'; return; }
   const names = new Set(GAMES.map(g => lc(g.file)));
   const found = list.filter(e => names.has(lc(base(e.path))) && e.size > 20000 && e.size < 2000000);
@@ -460,7 +569,7 @@ function needsRel(m) {
 function render() {
   const res = $('results'); let html = ''; let usable = 0;
   if (!matches.length) {
-    html = item('bad', 'Game file not found', 'I could not find <code>FODDERC</code> (Cannon Fodder) or <code>CF2</code> (Cannon Fodder 2) in what you dropped. Drop the whole WHDLoad game folder (the one that contains the <code>.slave</code> file and a <code>data</code> folder).');
+    html = item('bad', 'Game file not found', 'I could not find <code>FODDERC</code> (Cannon Fodder) or <code>CF2</code> (Cannon Fodder 2) in what you dropped. Drop the whole WHDLoad game folder or its .lha / .zip (the one that contains the <code>.slave</code> file and a <code>data</code> folder).');
   }
   for (const m of matches) {
     const where = `<code>${m.e.path}</code>`;
@@ -572,7 +681,7 @@ $('pickDir').addEventListener('change', e => scan(fromInput(e.target.files)));
 $('pickFiles').addEventListener('click', () => $('pickFilesInput').click());
 $('pickFilesInput').addEventListener('change', e => scan(fromInput(e.target.files)));
 $('make').addEventListener('click', make);
-window.__cf50 = { scan, make, getMatches: () => matches, getBuilt: () => built, getFull: () => lastFull, mkEntry: (path, bytes) => ({ path, size: bytes.length, read: async () => bytes }) };
+window.__cf50 = { ARC, scan, make, getMatches: () => matches, getBuilt: () => built, getFull: () => lastFull, mkEntry: (path, bytes) => ({ path, size: bytes.length, read: async () => bytes }) };
 </script>
 </body>
 </html>
