@@ -506,7 +506,7 @@ async function make() {
     'Needs an AGA Amiga with a 68020+ CPU and 2 MB chip RAM and fast RAM.',
     ''].join('\r\n'));
   const fullBlob = LT50.makeZip([...full, { path: 'README_50fps.txt', data: readmeFull }]);
-  const changedBlob = LT50.makeZip([...changed.map(f => ({ path: f.path, data: f.data })), { path: 'README_50fps.txt', data: new TextEncoder().encode('Only the changed files. Unpack over your game folder (paths match your install). Back up first. F9 toggles the effect in game.\r\n') }]);
+  const changedBlob = LT50.makeZip([...changed.map(f => ({ path: f.path, data: f.data })), { path: 'README_50fps.txt', data: new TextEncoder().encode('Only the changed files. Unpack over your game folder (paths match your install). Back up first. P = pause, F10 = quit.\r\n') }]);
   const uF = URL.createObjectURL(fullBlob), uC = URL.createObjectURL(changedBlob);
   let html = msgs.join('');
   html += `<div class="item ok"><h3>Done &mdash; your complete game folder, patched</h3>
@@ -516,7 +516,7 @@ async function make() {
       <p>Only the ${changed.length} changed file${changed.length > 1 ? 's' : ''}, to unpack over an existing folder:</p>
       <div class="row"><a class="btn ghost" style="text-decoration:none" href="${uC}" download="Lotus_50fps_changed_files.zip">Changed files only (ZIP)</a>`;
   changed.forEach(f => { const u = URL.createObjectURL(new Blob([f.data])); html += `<a class="btn ghost" style="text-decoration:none" href="${u}" download="${f.label}">${f.label}</a>`; });
-  html += `</div></details><p style="margin-top:10px">In game: <kbd>F9</kbd> turns the patch on/off.</p></div>`;
+  html += `</div></details><p style="margin-top:10px">In game: <kbd>P</kbd> pause, <kbd>F10</kbd> quit.</p></div>`;
   out.innerHTML = html; built = changed;
 }
 
