@@ -17,12 +17,13 @@ Classic Amiga games running under WHDLoad at **50 fps**. Game speed and logic ar
 | Risky Woods | [**Open patcher**](https://sviru007.github.io/amiga-50fps/risky-woods.html) | WHDLoad install 1.2; made for an A1200 with fast RAM and 2 MB chip | tested on a real A1200 |
 | R-Type II | [**Open patcher**](https://sviru007.github.io/amiga-50fps/r-type-2.html) | WHDLoad install 30.03.2021 (R-Type2.Slave); needs an AGA Amiga with a 68020+ CPU, 2 MB chip and fast RAM | tested on a real A1200 |
 | Gods | [**Open patcher**](https://sviru007.github.io/amiga-50fps/gods.html) | WHDLoad install 3.2; needs an AGA Amiga with a 68020+ CPU, 2 MB chip and fast RAM (4 MB for the optional music from your own PC version) | tested on a real A1200 |
+| Speedball 2 (beta) | [**Open patcher**](https://sviru007.github.io/amiga-50fps/speedball-2.html) | WHDLoad install 1.0; needs an AGA Amiga with a 68020+ CPU, 2 MB chip and fast RAM | beta, runs on a real A1200 |
 | Banshee AGA | [**Open patcher**](https://sviru007.github.io/amiga-50fps/banshee.html) | WHDLoad install 4.0, floppy version; needs an AGA Amiga with a 68020+ CPU, 2 MB chip and fast RAM | tested on a real A1200 |
 | Truxton (Sega Mega Drive conversion) | [**Open patcher**](https://sviru007.github.io/amiga-50fps/truxton.html) | your own Mega Drive / Genesis ROM; needs an AGA Amiga with a 68020+ CPU, 2 MB chip, 4 MB fast and WHDLoad | tested on real A1200/68060; standard 68EC020 in an emulator |
 
 ## Layout
 
-Each game page is one self-contained HTML file (`cannon-fodder.html`, `chaos-engine.html`, `swiv.html`, `xenon2.html`, `lethal-xcess.html`, `wings-of-death.html`, `dragon-spirit.html`, `risky-woods.html`, `truxton.html`, `banshee.html`, `gods.html`, `r-type-2.html`; patch code and logic included, readable, no external requests). No game data must be committed (see `.gitignore`).
+Each game page is one self-contained HTML file (`cannon-fodder.html`, `chaos-engine.html`, `swiv.html`, `xenon2.html`, `lethal-xcess.html`, `wings-of-death.html`, `dragon-spirit.html`, `risky-woods.html`, `truxton.html`, `banshee.html`, `gods.html`, `r-type-2.html`, `speedball-2.html`; patch code and logic included, readable, no external requests). No game data must be committed (see `.gitignore`).
 
 ## Disclaimer
 
