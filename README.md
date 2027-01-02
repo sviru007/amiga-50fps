@@ -8,7 +8,8 @@ Classic Amiga games running under WHDLoad at **50 fps**. Game speed and logic ar
 |---|---|---|---|
 | Cannon Fodder | [**Open patcher**](https://sviru007.github.io/amiga-50fps/cannon-fodder.html) | English, slave 2.0 and 3.x | tested on real A1200/68060 |
 | Cannon Fodder 2 | [**Open patcher**](https://sviru007.github.io/amiga-50fps/cannon-fodder.html) | English, slave 1.12 to 1.17 | tested on real A1200/68060 |
-| The Chaos Engine (AGA + ECS) | [**Open patcher**](https://sviru007.github.io/amiga-50fps/chaos-engine.html) | slave 2.1 (16.04.2020), needs 68020+, 2 MB chip, 4 MB fast | v9: new engine and save games, tested in an emulator (not every level played yet) |
+| The Chaos Engine AGA (AGA release) | [**Open patcher**](https://sviru007.github.io/amiga-50fps/chaos-engine-aga.html) | slave 2.1 (16.04.2020), needs A1200 / A4000, 4 MB fast | v7: own new engine and save games, tested in an emulator (not every level played yet) |
+| The Chaos Engine (AGA + ECS) | [**Open patcher**](https://sviru007.github.io/amiga-50fps/chaos-engine.html) | slave 2.1 (16.04.2020), needs 68020+, 2 MB chip, 4 MB fast | v9.1: new engine and save games, tested in an emulator (not every level played yet) |
 | SWIV | [**Open patcher**](https://sviru007.github.io/amiga-50fps/swiv.html) | WHDLoad install 1.9 or 1.7, needs a 68020+ CPU and 2 MB chip (or 1 MB chip + 2 MB fast) | tested on real A1200/68060 (install 1.7; the 1.9 build in an emulator so far); also runs on an A500 with ECS, 68020 and 2 MB chip (emulator); not every level played yet |
 | Xenon 2: Megablast | [**Open patcher**](https://sviru007.github.io/amiga-50fps/xenon2.html) | WHDLoad install 1.13, two-disk release; needs an AGA Amiga with a 68020+ CPU and 2 MB chip (fast RAM recommended) | earlier versions tested on real A1200/68060 (first level); v9 in an emulator so far |
 | Lethal Xcess | [**Open patcher**](https://sviru007.github.io/amiga-50fps/lethal-xcess.html) | WHDLoad install 1.3; needs an AGA Amiga with a 68020+ CPU and 2 MB chip (fast RAM recommended) | tested on real A1200/68060; all five levels run in an emulator |
@@ -25,7 +26,7 @@ Classic Amiga games running under WHDLoad at **50 fps**. Game speed and logic ar
 
 ## Layout
 
-Each game page is one self-contained HTML file (`cannon-fodder.html`, `chaos-engine.html`, `swiv.html`, `xenon2.html`, `lethal-xcess.html`, `wings-of-death.html`, `dragon-spirit.html`, `risky-woods.html`, `truxton.html`, `banshee.html`, `gods.html`, `r-type-2.html`, `speedball-2.html`, `lotus-esprit.html`, `fire-and-ice.html`; patch code and logic included, readable, no external requests). No game data must be committed (see `.gitignore`).
+Each game page is one self-contained HTML file (`cannon-fodder.html`, `chaos-engine.html`, `chaos-engine-aga.html`, `swiv.html`, `xenon2.html`, `lethal-xcess.html`, `wings-of-death.html`, `dragon-spirit.html`, `risky-woods.html`, `truxton.html`, `banshee.html`, `gods.html`, `r-type-2.html`, `speedball-2.html`, `lotus-esprit.html`, `fire-and-ice.html`; patch code and logic included, readable, no external requests). No game data must be committed (see `.gitignore`).
 
 ## Disclaimer
 
